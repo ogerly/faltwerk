@@ -4,6 +4,17 @@ Newest first. Each entry: options → what was chosen → why (Tianyi's own word
 
 ---
 
+## D20 — L = board & disembark (2026-12-10)
+- Tianyi: *"wenn wir Ufer erreichen könnten wir L benutzen und aus und einzusteigen. Wenn wir ein Boot finden, können wir mit L einsteigen und segeln."*
+- How **(agent's choices, defaults confirmed by Tianyi)**:
+  - One key toggles boat ⇄ walker, but **only in reach** (`sea.embark.radius` = 3 units): disembark needs walkable ground within reach, board needs the boat within reach; otherwise a brief hint, state unchanged.
+  - The boat **moors exactly where it is**; the sitter pose is hidden while the figure walks (the boat reads as empty).
+  - Clean fork: `traveller.js` stays byte-identical to upstream and keeps the original GLB; the boat's sitter is a **clone** (shared geometry + materials, no new programs).
+  - A player facade in `main.js` is the stable "traveller" every system reads; it delegates to the active player and mirrors his position/velocity/moveDir each frame.
+  - The water mirror reflects the active hero (the active group carries the name `traveller-root`; the other is renamed on toggle).
+  - On foot: upstream click-to-walk + WASD (gate switched at runtime via `controls.setClickToWalk`); afloat: the helm. `?walk=1` stays the legacy upstream game — no boat, no L.
+- Feasibility first (WP-2026-12-09-SPEC-BOAT, closed 2026-12-09): the walker and A* were already in the repo; the real work was the facade, the shared-GLB conflict and the mirror name.
+
 ## D19 — The loading page is 97 % opaque, not 100 % (2026-12-03) **(Claude's suggestion)**
 - Chrome stops drawing a fully covered canvas, which made the calibration behind the loading page measure frames twice as cheap as they really are (I21). At 97 % over the dark table colour the game behind is invisible to the eye, but Chrome keeps drawing it and the measurement is honest.
 

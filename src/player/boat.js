@@ -311,6 +311,8 @@ export function createBoat({ scene, assets, world, materials, seed = 7, ghost = 
       updateSail(1, sailFactor(s.rel, C));
       updateRig(0);
     },
+    /** paperboat (D20): show/hide the sitter — L boards / disembarks, so the figure is either in the boat or ashore. */
+    setSitterVisible(v) { if (sitter) sitter.visible = !!v; },
     dispose() { scene.remove(group); },
   };
   api.teleport(0, 0);

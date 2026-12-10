@@ -64,17 +64,65 @@ async function boot() {
   if (sailing) registerSeaModel(assets);
   const wfc = sailing ? createSeaGen({ seed }) : createWFC({ seed });
   const world = createWorld({ scene, assets, wfc, materials, quality });
-  const traveller = sailing
-    ? createBoat({ scene, assets, world, materials, seed, ghost: params.get('ghost') === '1' })
-    : createTraveller({ scene, assets, world, materials });
+
+  // paperboat (D20): the boat and the walker coexist — L boards / disembarks when in reach.
+  // ?walk=1 stays the legacy upstream game: the walker only, no boat, no L.
+  let mode = 'walking'; // 'sailing' | 'walking'
+  let boat = null;
+  if (sailing) {
+    // the sitter is a CLONE of the traveller GLB (shares geometry + materials, no new programs):
+    // the walker keeps the ORIGINAL model, so each side owns its own pose (sitting vs. gait)
+    boat = createBoat({ scene, assets: { ...assets, traveller: assets.traveller.clone(true) }, world, materials, seed, ghost: params.get('ghost') === '1' });
+    mode = 'sailing';
+  }
+  const walker = createTraveller({ scene, assets, world, materials });
+  if (boat) {
+    walker.group.visible = false; // hidden until the first disembark
+    walker.group.name = 'traveller-walk'; // the water mirror (water.js) must find the boat as 'traveller-root'
+  }
+  const active = () => (mode === 'sailing' ? boat : walker);
+  // One stable "traveller" for every system (camera, lights, game, animals, state): it delegates to the
+  // active player and mirrors his motion into its own Vectors, so references captured at creation keep
+  // reading fresh values after a board / disembark.
+  const traveller = {
+    position: new THREE.Vector3(),
+    velocity: new THREE.Vector3(),
+    moveDir: new THREE.Vector3(0, 0, -1),
+    get speed() { return active().speed; },
+    get group() { return active().group; },
+    get heading() { return active().heading; },
+    get gait() { return active().gait; },
+    get collide() { return active().collide; },
+    get sail() { return active().sail; },
+    get wind() { return active().wind; },
+    canStand: (x, z) => active().canStand(x, z),
+    canPass: (x, z) => active().canPass(x, z),
+    groundAt: (x, z) => active().groundAt(x, z),
+    fits: (x, z, h) => (active().fits ? active().fits(x, z, h) : true),
+    update(dt, input) {
+      const a = active();
+      a.update(dt, input);
+      traveller.position.copy(a.position);
+      traveller.velocity.copy(a.velocity);
+      traveller.moveDir.copy(a.moveDir);
+    },
+    teleport(x, z, dx, dz) {
+      const a = active();
+      a.teleport(x, z, dx, dz);
+      traveller.position.copy(a.position);
+      traveller.velocity.copy(a.velocity);
+      traveller.moveDir.copy(a.moveDir);
+    },
+  };
   // the follow camera's look-ahead is tuned as a time lead over CONFIG.player.speed: give it the boat's cruising speed
   if (sailing) CONFIG.player.speed = CONFIG.sea.sail.maxSpeed * 0.7;
   const helm = sailing ? createHelm() : null;
   const follow = createFollowCamera({ aspect: window.innerWidth / Math.max(1, window.innerHeight) });
-  const controls = createControls({ domElement: canvas, camera: follow.camera, traveller, clickToWalk: !sailing });
+  // paperboat (D20): click-to-walk binds to the walker; its gate switches with the mode (the helm steers the boat)
+  const controls = createControls({ domElement: canvas, camera: follow.camera, traveller: walker, clickToWalk: !sailing });
   const views = createViews({ follow }); // V cycles camera views
-  // paperboat: paper-theatre wave strips, wake and wind streaks around the boat
-  const waves = sailing ? createWaves({ scene, materials, world, boat: traveller, camera: follow.camera }) : null;
+  // paperboat: paper-theatre wave strips, wake and wind streaks around the boat (follows the MOORED boat too)
+  const waves = sailing ? createWaves({ scene, materials, world, boat, camera: follow.camera }) : null;
   const post = createPost({ renderer, scene, camera: follow.camera, quality });
   const audio = createPaperAudio({ muted });
   const music = createMusic({ audio });
@@ -92,12 +140,68 @@ async function boot() {
   // Gameplay progress is saved independently for each world seed.
   const game = createGame({ scene, renderer, world, wfc, traveller, follow, controls, lights, post, daynight, music, audio, life, assets, materials, seed, quality });
   follow.setAssistGate(game.modal);
-  // N: day / night, M: music on / off (keys only - no on-screen UI)
+
+  // paperboat (D20): L = board & disembark — one key, two directions, only in reach
+  const HINT_SAIL = 'A / D rudder &nbsp;·&nbsp; W / S sail &nbsp;·&nbsp; Tab chart &nbsp;·&nbsp; N night &nbsp;·&nbsp; M music &nbsp;·&nbsp; V view &nbsp;·&nbsp; L board / leave';
+  function setMode(m) {
+    if (m === mode) return;
+    mode = m;
+    // the water mirror finds the hero by name (render/water.js): only the active player is 'traveller-root'
+    if (boat) boat.group.name = (m === 'sailing') ? 'traveller-root' : 'traveller-moored';
+    walker.group.name = (m === 'walking') ? 'traveller-root' : 'traveller-walk';
+    controls.setClickToWalk(m === 'walking');
+    if (helm) helm.setEnabled(m === 'sailing');
+  }
+  /** Nearest point the walker's whole body fits at, within `radius` of (x, z) — ring search. */
+  function nearestWalkable(x, z, radius) {
+    for (let r = 0.25; r <= radius; r += 0.25) {
+      const n = Math.max(8, Math.round((r * Math.PI * 2) / 0.4));
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const nx = x + Math.cos(a) * r; const nz = z + Math.sin(a) * r;
+        if (walker.canPass(nx, nz)) return { x: nx, z: nz };
+      }
+    }
+    return null;
+  }
+  let hintFlash = null;
+  function flashHint(text) {
+    if (!hint) return;
+    hint.innerHTML = text;
+    hint.classList.add('on');
+    if (hintFlash) clearTimeout(hintFlash);
+    hintFlash = setTimeout(() => { hint.innerHTML = HINT_SAIL; hint.classList.remove('on'); }, 2200);
+  }
+  function toggleBoard() {
+    if (!boat || game.modal()) return;
+    const R = CONFIG.sea.embark.radius;
+    if (mode === 'sailing') {
+      const b = boat.position;
+      const spot = nearestWalkable(b.x, b.z, R);
+      if (!spot) { flashHint('no shore in reach — sail closer to the beach'); return; }
+      const bx = spot.x - b.x; const bz = spot.z - b.z; const bl = Math.hypot(bx, bz) || 1;
+      walker.group.visible = true;
+      walker.teleport(spot.x, spot.z, bx / bl, bz / bl); // faces the boat, so the player sees where it is
+      boat.setSitterVisible(false);
+      setMode('walking');
+      follow.snap(traveller);
+    } else {
+      const w = walker.position; const b = boat.position;
+      if (Math.hypot(w.x - b.x, w.z - b.z) > R) { flashHint('the boat is out of reach — walk to it'); return; }
+      walker.group.visible = false;
+      boat.setSitterVisible(true);
+      setMode('sailing');
+      follow.snap(traveller);
+    }
+  }
+
+  // N: day / night, M: music on / off, L: board / leave (keys only - no on-screen UI)
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'KeyN') daynight.toggle();
     else if (e.code === 'KeyV' && !game.modal()) views.next();
     else if (e.code === 'KeyM') music.toggle();
+    else if (e.code === 'KeyL' && boat) toggleBoard();
   });
 
   // The tiles cast shadows through BatchedMeshes, everything else through plain meshes.
@@ -114,7 +218,7 @@ async function boot() {
   function update(dt) {
     state.time = loop.time;
     state.frame = loop.frame;
-    const input = sailing ? helm.getInput() : (controls.getInput(dt) || idle);
+    const input = mode === 'sailing' ? helm.getInput() : (controls.getInput(dt) || idle);
     traveller.update(dt, game.modal() ? idle : input); // No walking (or steering) while the atlas page is open.
     const p = traveller.position;
     const t = state.traveller;
@@ -161,7 +265,7 @@ async function boot() {
 
   // ---- hint (the only on-screen text) -----------------------------------------------------------
   if (showHint) {
-    if (sailing) hint.innerHTML = 'A / D rudder &nbsp;·&nbsp; W / S sail &nbsp;·&nbsp; Tab chart &nbsp;·&nbsp; N night &nbsp;·&nbsp; M music &nbsp;·&nbsp; V view';
+    if (sailing) hint.innerHTML = HINT_SAIL;
     hint.classList.add('on');
     bus.once('input:first', () => hint.classList.remove('on'));
   } else hint.remove();
@@ -222,7 +326,7 @@ async function boot() {
     else setTimeout(waitCalib, 100);
   };
   waitCalib();
-  if (import.meta.env.DEV) window.__paperboat = { traveller, world, helm, follow, game, state, CONFIG, waves, governor, renderer };
+  if (import.meta.env.DEV) window.__paperboat = { traveller, walker, boat, controls, get mode() { return mode; }, toggleBoard, world, helm, follow, game, state, CONFIG, waves, governor, renderer };
 }
 
 boot().catch((err) => {

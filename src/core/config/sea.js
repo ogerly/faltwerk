@@ -30,6 +30,11 @@ export const sea = {
     bumpKeep: 0.25, // share of the speed kept after nosing into a shore
   },
 
+  // ---- D20: board & disembark (L key; src/main.js) ----
+  embark: {
+    radius: 3.0, // L's reach: disembark needs walkable ground within this, board needs the boat within this
+  },
+
   // ---- sailing (src/player/sailing.js, pure maths) ----
   sail: {
     maxSpeed: 1.7, // world units / s on the best heading, full sail, steady wind (walking is 1.15)

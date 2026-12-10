@@ -11,7 +11,7 @@ npm ci && npm run dev      # http://127.0.0.1:5273/
 node scripts/test-sailing.mjs   # sailing maths checks
 node scripts/sea-map.mjs 7      # ASCII map of the islands for a seed
 ```
-W / S sail up / down · A / D rudder · Tab chart · N night · M music · V view · `?seed=N` another sea
+W / S sail up / down · A / D rudder · Tab chart · N night · M music · V view · L board / leave · `?seed=N` another sea
 
 ## Where to read what
 

@@ -82,3 +82,12 @@ Three instanced sets of paper built in code, about 3 draw calls in all:
 
 ## 9. Still upstream behaviour
 Sound (I16), ambient life per biome (leaves drift and float, birds read as gulls), the camera (north-up, D7), touch input (I14).
+
+## 10. Board & disembark — the L key (D20, 2026-12-10)
+- **One key, two directions:** L toggles boat ⇄ walker when the other side is in reach (`sea.embark.radius`, 3 units). Disembark needs walkable ground within reach (the nearest point the walker's body fits at — ring search); board needs the boat within reach. Out of reach: a brief hint, state unchanged.
+- **The boat moors where it is.** The sitter (a **clone** of the walker's GLB — the walker keeps the original upstream model, so each side owns its own pose) is hidden while the figure is ashore, so the boat reads as empty.
+- **Player facade** (`src/main.js`): one stable `traveller` object for every system (follow camera, lights, game, animals, state, controls). It delegates to the active player and mirrors `position`/`velocity`/`moveDir` into its own Vectors each frame — references captured at creation keep reading fresh values after a switch.
+- **Water mirror** (`render/water.js` looks the hero up by name): only the active player's group is named `traveller-root`; the other is renamed on toggle, so the mirror always reflects the active hero.
+- **Input:** on foot — upstream click-to-walk A* + WASD (the `clickToWalk` gate is switched at runtime via `controls.setClickToWalk`); afloat — the helm. The walker's `canPass` (clearance ≥ body radius) is the shore boundary; water stays a wall for the walker (I4).
+- `?walk=1` stays the legacy upstream game: no boat, no L.
+- Side effect: lamps inside islands (I17) are now reachable on foot.

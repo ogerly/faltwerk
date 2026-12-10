@@ -4,6 +4,34 @@ One entry per working session, newest first.
 
 ---
 
+## Session 3 — 2026-12-10: L = board & disembark (D20)
+
+**Asked**
+- Tianyi: *"wenn wir Ufer erreichen könnten wir L benutzen und aus und einzusteigen. Wenn wir ein Boot finden, können wir mit L einsteigen und segeln."*
+- Feasibility first (2026-12-09, closed): the walker (`traveller.js`, byte-identical to upstream) and the click-to-walk A* were already in the repo — the real work was the player facade, the shared-GLB conflict and the water-mirror name.
+
+**Did**
+- **Player facade** in `src/main.js`: one stable `traveller` for every system; delegates to the active player (boat ⇄ walker) and mirrors position/velocity/moveDir each frame.
+- **Clean fork kept:** `traveller.js` untouched (upstream verbatim, keeps the original GLB); the boat's sitter is a clone (shared geometry + materials → no new programs); `controls.js` +2 lines (runtime `setClickToWalk`); `boat.js` +1 method (`setSitterVisible`).
+- **L key** (`src/main.js`): disembark (nearest walkable spot within `sea.embark.radius` = 3, ring search via `walker.canPass`), board (boat within reach), otherwise a brief hint. Boat moors where it is; sitter hidden while ashore; walker faces the boat.
+- **Water mirror:** only the active player carries the name `traveller-root` (renamed on toggle) — it always reflects the active hero.
+- **Tested** (headless Chrome, rate-independent): 30/30 — boot state, L at shore (walker out, sitter hidden, mirror name), walking (input + movement), L at boat (sitter back), sailing (rudder + turn), both out-of-reach guards, no page errors, `?walk=1` unchanged (no boat, L does nothing). 10/10 sailing checks; build passes.
+- **Found while testing:** headless SwiftShader runs ~10–20 fps — time-based assertions must be input-based (rudder/step values + deterministic `update()` calls), not frame-count based.
+
+**Changed**
+- Edited: `src/main.js` (facade, L, hint), `src/player/boat.js` (`setSitterVisible`), `src/player/controls.js` (`setClickToWalk`), `src/core/config/sea.js` (`embark.radius`), `README.md`, `architecture.md` (§10), `decisions.md` (D20), `issues.md` (I17 worked around).
+- `traveller.js`, `world.js`, `water.js`, `waves.js`: **unchanged**.
+- Screenshots: `docs/shots/2026-12-10-{aboard-moored,disembark-beach,walking-island,aboard-again}.jpg`.
+
+**Stuck or waiting**
+- Needs Tianyi's eyes/feel on a real screen (sail to an island, L, walk around, L back).
+- Polish candidates: furl the sail while moored (S3), the moored boat's reflection while the walker is active, a "find the boat" hint when it is far behind.
+
+**Next**
+1. Tianyi plays the L switch on a real screen.
+2. I22 (first-visit shader hitch), I16 (sea sound), I14 (touch).
+3. Make the download smaller (WebP), so the rowing is shorter.
+
 ## Session 2 — 2026-12-03: smooth frames + the rowing loading page
 
 **Asked**

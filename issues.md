@@ -40,8 +40,8 @@ Fixes:
 ## I18 — Pages workflow warns that Node 20 actions are deprecated (2026-12-03) — accepted
 The deploy run succeeded, with an annotation that `actions/checkout@v4`, `setup-node@v4`, `configure-pages@v5`, `upload-artifact@v4` and `deploy-pages@v4` target Node 20 and are forced onto Node 24. Upstream's workflow; updating it needs a token with `workflow` scope (I7). Harmless for now.
 
-## I17 — A boat can't reach lamps inside islands (2026-12-03) — accepted
-Lamps on island tiles (cottage doors, posts) are mostly further inland than the 1.6 catch radius. Lighthouses are the sea's lamps; lamps near a beach can still be caught from the water.
+## I17 — A boat can't reach lamps inside islands (2026-12-03) — worked around (D20)
+Lamps on island tiles (cottage doors, posts) are mostly further inland than the 1.6 catch radius. Lighthouses are the sea's lamps; lamps near a beach can still be caught from the water. Since D20 (2026-12-10) the figure can disembark and walk up to them on foot.
 
 ## I16 — Sound not tuned for the sea yet (2026-12-03) — open
 The bow splash reuses upstream's 'water' footstep voice, and the ambience is still the land loop. Headless screenshots are muted, so this needs Tianyi's ears: listen and say what feels off.
