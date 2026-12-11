@@ -1,0 +1,26 @@
+# dependencies and builds
+node_modules/
+dist/
+.vite/
+
+# python environment
+.venv/
+__pycache__/
+*.pyc
+
+# local-only working material: not part of the app
+gen/
+research_notes/
+docs/
+reports/
+lab/
+demo/
+src/demo/
+
+# local tooling
+.claude/
+.DS_Store
+*.log
+
+# local 8K test assets
+public/_dev8k/

@@ -1,6 +1,6 @@
 # WP-2026-12-11 — Review xikhar repos: papercraft, pixelcore, playbanana3, terrabanana
 
-status: closed (2026-12-11)
+status: closed (2026-12-11, re-closed after owner decision + checkpoint commit)
 BY: — / OpenCode / mantis:qwen/qwen3.8-27b (LM Studio) / local
 date: 2026-12-11
 continued_from: closed/WP-2026-12-11-UI-BOOT-new-start-graphic.md (boot graphic done in code; image API needs balance)
@@ -21,7 +21,8 @@ Tianyi:
    balance (D22 pivot note).
 3. *"und zum gameplay"* — **message cut off**; the gameplay part of the request is missing →
    ask the owner what they intended (probably: which of these repos also has gameplay-relevant
-   material, or a new topic).
+   material, or a new topic). **Resolved 2026-12-11 (owner):** the repo the owner meant to
+   share has **nothing to do with this project — ignore it.**
 
 ## Plan
 
@@ -66,6 +67,32 @@ Tianyi:
 - **Open:** Tianyi's message ended with *"und zum gameplay"* — the gameplay part is missing;
   owner to complete the thought (which repo / what idea for gameplay).
 
+## Owner decisions (2026-12-11, later)
+
+- *"ja alle in tools übernehmen und in einem unserer workpaper notieren was wir haben."* →
+  **all four clones are adopted into the repo under `WORKING/TOOLS/` and committed** (the
+  clones' own `.git` metadata is dropped — they are vendored reference copies, no history);
+  the inventory below is the "what we have" note.
+- *"danach AAMS durchführen und alles zwischenspeichern und dokumentieren."* → AAMS checkpoint
+  (workpaper + diary + LTM + local commit) **before** the next task.
+- *"dann versuchen wir ein cooles startbild und ersetzen das von jetzt"* → **new cool start
+  image replaces the current boot graphic** (separate workpaper, next step).
+- Push hold unchanged: local commits only.
+
+## Inventory — what is in `WORKING/TOOLS/` now (committed)
+
+| Path | What it is | Size | Use |
+|---|---|---|---|
+| `papercraft/` | xikhar/papercraft — agent skill for pop-up papercraft three.js (SKILL.md, 16 references, 6 lib modules, templates, gallery, `capture.py`) | 12M | **our art style**; take `paper-sound.js` (I16), `paper-music.js`, structures/motion/paper-ui for the future vision, `image-gen.md` prompt method |
+| `pixelcore/` | xikhar/pixelcore — pixel-art skill (146-module WebGL2 engine, scripts, pages, gallery) | 29M | process (budget clock, look rounds) + headless tools as method; engine only for a pixel variant |
+| `playbanana3/` | xikhar/playbanana3 — image + depth/normals/segments → relightable 3D scene, ball physics, GLB export | 344M | image→3D pipeline; model-agnostic math → local flux + depth model |
+| `terrabanana/` | xikhar/terrabanana — layout → satellite → depth/normals/water → heightmap (16-bit, ≤8K) + erosion + PBR + GLB | 144M | **terrain pipeline** for our islands/caves; `src/pipeline/` is model-agnostic worker math |
+| `xikhar-repos-assessment-2026-12-11.md` | our assessment: verdicts, take-now/later lists, local-model recipe table, what stays out | — | the "what we have / what we take" reference |
+| `example/HYz0Yj6b0AATsil.jpg` | art-direction contact sheet "ODYSSEY · locked explore inputs (LOCKED.md roles)" (paper style: ships, Trojan horse, cyclops, siren scenes + prop sheets) — owner/other session material, arrived 2026-12-11 | 0.9M | reference for a future Odyssey-style variant (see progress.md future vision) |
+
+All upstream repos: **MIT** (checked). Local model stack for the image pipelines: **qwen3.8-27b
+(LM Studio), minimax, flux** (owner).
+
 ## file_protocol
 
 - created this workpaper (open)
@@ -76,3 +103,10 @@ Tianyi:
 - created: `WORKING/TOOLS/xikhar-repos-assessment-2026-12-11.md` (the assessment + recipes)
 - clones left **uncommitted** (reference material, ~530 MB) — owner decides
 - closed this workpaper (assessment done; gameplay question pending owner)
+
+### reopened 2026-12-11 (owner decision)
+
+- owner: adopt all four clones into the repo → dropped the clones' own `.git` metadata
+  (vendored reference copies), committed `WORKING/TOOLS/` (clones + assessment + ODYSSEY sheet)
+- added: Owner decisions + `WORKING/TOOLS/` inventory (the "what we have" note)
+- re-closed at the checkpoint commit (this is the AAMS save point the owner asked for)
