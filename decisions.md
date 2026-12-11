@@ -4,6 +4,13 @@ Newest first. Each entry: options → what was chosen → why (Tianyi's own word
 
 ---
 
+## D23 — Boot page v2: generated hero image + ten flipping cards (2026-12-11)
+- Tianyi: *"dann versuchen wir ein cooles startbild und ersetzen das von jetzt"*; on the first candidates: *"keins davon. das boot … und er geht dann an Land."*; on the progress: *"wir lassen wie in dem spiel karten nach oben klappen mit zahlen in prozent. das können 10 verschiedene dinge sein."* (confirmed: exactly so).
+- **Scene:** the D22 SVG scene (boat/gull/sun/route/lighthouse/waves) is replaced by a **generated hero image** — `public/boot-sea.jpg` (1536×640, 160 KB JPEG q87) from `docs/boot-candidates/hero-1.png`: the game's own paper boat on the game's teal paper sea, **arriving at a sandy shore**. Generated locally (flux.2-klein-4B, img2img with the game close-up + `screenshots/hero.png` as style refs) — the D22 "balance" note is resolved by the local Atomic Chat `sd-server`; recipe in the workpaper.
+- **Progress UI:** **10 paper cards flip up** as loading advances (10–100 %), each with a small inline-SVG icon: sun, wave, boat, island, tree, house, dog, bee, cat, flag; card N flips when progress ≥ N/10; the last card gets a gold "done" treatment. The status line (stage names) stays; the numbers moved from the text line into the cards.
+- **Kept (D18/D19):** `window.__boot` (stage/done/fail) API, 97 % opacity, 90 s hang timeout + "try again", WebGL2 pre-check, `prefers-reduced-motion` off-switch, honest byte-based progress (0–80 % assets, 88/96/100 % world/calibrate/done).
+- *Note:* `I3` (no asset pipeline) is respected — a static image in `public/` is the allowed path. The D22 SVG boat remains in history; the boot page is now "image + cards".
+
 ## D22 — New boot/start graphic: the folded sail (2026-12-11)
 - Tianyi: *"lass uns den grafischen start des Spiels auf unseren Namen anpassen und eine andere Startgrafik verwenden."*
 - **A different graphic, built in code:** the old rowing-boat animation is replaced by the game's own paper **sail**boat — a sail folded along its middle (two panels + a crease line — the Faltwerk signature), a red pennant, the little traveller aboard; plus a soft sun glow, a drifting gull, the dotted route and the lighthouse. Same palette as the game.

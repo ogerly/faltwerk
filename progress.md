@@ -4,6 +4,34 @@ One entry per working session, newest first.
 
 ---
 
+## Session 5 — 2026-12-11: cool start image + ten-card progress (boot page v2)
+
+**Asked**
+- Tianyi: *"dann versuchen wir ein cooles startbild und ersetzen das von jetzt."*
+- On the first candidates (generic boat + lighthouse): *"keins davon. das boot … und er geht dann an Land."*
+- Progress UI: *"wir lassen wie in dem spiel karten nach oben klappen mit zahlen in prozent. das können 10 verschiedene dinge sein."* → confirmed: exactly so.
+
+**Did**
+- Cracked the **local image pipeline** (no API balance needed): Atomic Chat's diffusion backend `sd-server` (stable-diffusion.cpp) on the RTX 5090 — flux.2-klein-4B-Q4 + qwen3-4B T5 + flux2-VAE; text2img + img2img with reference images; WSL↔Windows networking via the Windows `curl.exe`.
+- Generated 9 candidates in `docs/boot-candidates/`: 3 generic (rejected — "keins davon") → 6 game-style (hero-1/2/3 boat+beach, vill-1/2/3 village); **owner picked hero-1** → optimized 1.9 MB PNG → **`public/boot-sea.jpg` (160 KB)**.
+- **Rebuilt the boot page (D23):** scene = hero image (`object-fit: cover`) + **10 paper cards flip up** (CSS 3D, `rotateX(86°)→0`, spring easing) with inline-SVG icons sun/wave/boat/island/tree/house/dog/bee/cat/flag + 10–100 %; card N flips at ≥ N/10; done-beat = gold last card + warm shore glow (`.lit`). D18/D19 invariants kept (`__boot` API, 97 % opacity, 90 s hang timeout, WebGL2 pre-check, reduced-motion); status text kept; `%FALTWERK_BOOT_BYTES%` unchanged.
+- Debug wins: Vite serves stale `public/` files (SPA-fallback HTML instead of the image) until restart; two Vite servers sharing `node_modules/.vite` → 504 "Outdated Optimize Dep"; `page.screenshot()` hangs on the boot page → CDP `Page.captureScreenshot` + route-stub `main.js` to hold the page.
+- Verified: build ✓ (`./boot-sea.jpg` relative — GitHub-Pages safe), headless **12/12**, 3 boot-page screenshots (`docs/shots/2026-12-11-boot-cards-{start,mid,done}.jpg`), `traveller.js` untouched (0 diff).
+
+**Changed**
+- `index.html` (boot scene CSS/markup/JS → image + cards), `public/boot-sea.jpg` (new), `docs/shots/2026-12-11-boot-cards-*.jpg` (3 new), `decisions.md` (D23), `progress.md`, workpaper closed, diary, LTM 18.
+- Untracked (owner call): `docs/boot-candidates/` (9 PNGs + 2 base64 JSON API responses, 33 MB), `edit-test.json`, `edit-test2.json` (sd-server test responses).
+
+**Stuck or waiting**
+- (unchanged: repo rename + URL follow-up, `public/social-card.jpg` old name, `package-lock.json` owner-held, **no push**)
+- Owner: keep the candidate images (33 MB) in the repo, or clean up?
+
+**Next**
+1. I16 (sea sound) — `WORKING/TOOLS/papercraft/assets/lib/paper-sound.js` is the lead candidate.
+2. I22 (first-visit shader hitch), I14 (touch), D20 polish candidates (session 3).
+
+---
+
 ## Session 4 — 2026-12-11: Faltwerk — rename, experiment framing, new start graphic
 
 **Asked**

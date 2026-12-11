@@ -46,46 +46,29 @@
         clip-path: polygon(0 1.2%, 6% 0, 14% 0.9%, 23% 0, 34% 0.7%, 45% 0, 57% 1%, 68% 0, 79% 0.8%, 90% 0, 100% 1.1%, 99.3% 30%, 100% 62%, 99.4% 100%, 88% 99.2%, 76% 100%, 63% 99.1%, 51% 100%, 38% 99.3%, 25% 100%, 12% 99.2%, 0 100%, 0.6% 64%, 0 31%); }
       #boot h1 { margin: 0; text-align: center; font-weight: normal; font-style: italic; font-size: 34px; letter-spacing: 0.02em; }
       #boot .sub { margin: 2px 0 10px; text-align: center; font-size: 12px; letter-spacing: 0.18em; text-transform: lowercase; color: #8a6e50; }
-      #boot .scene { position: relative; height: 150px; overflow: hidden; }
-      #boot .sun { position: absolute; left: 10%; top: -6px; width: 96px; height: 96px; border-radius: 50%;
-        background: radial-gradient(circle, rgba(239, 198, 90, 0.42) 0%, rgba(239, 198, 90, 0) 70%); }
-      #boot .gull { position: absolute; left: 54%; top: 28px; animation: fw-drift 7s ease-in-out infinite; will-change: transform; }
-      #boot .route { position: absolute; left: 4px; right: 34px; top: 104px; border-top: 2px dotted #c7ad82; }
-      #boot .lighthouse { position: absolute; right: 2px; top: 38px; }
-      #boot .lighthouse .lamp { transition: fill 0.6s; }
-      #boot.lit .lighthouse .lamp { fill: #fff1b8; filter: drop-shadow(0 0 4px #ffcf6a); }
-      #boot .glow { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; pointer-events: none;
-        background: radial-gradient(48% 62% at 88% 42%, rgba(255, 214, 130, 0.45), rgba(255, 214, 130, 0) 72%); }
+      #boot .scene { position: relative; height: 208px; overflow: hidden; }
+      #boot .scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; display: block; }
+      #boot .glow { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; pointer-events: none;
+        background: radial-gradient(42% 58% at 86% 18%, rgba(255, 214, 130, 0.5), rgba(255, 214, 130, 0) 70%); }
       #boot.lit .glow { opacity: 1; }
-      #boot .waves { position: absolute; left: 0; right: 0; height: 26px; overflow: hidden; }
-      #boot .waves i { position: absolute; inset: 0 auto 0 0; width: calc(200% + 60px); background-repeat: repeat-x; will-change: transform; }
-      #boot .waves.back { top: 104px; opacity: 0.9; }
-      #boot .waves.back i { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='26' viewBox='0 0 60 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23b9e2e2'/%3E%3Cstop offset='1' stop-color='%238cc4c6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 26 L0 11 Q7.5 1 15 9 Q22.5 1 30 9 Q37.5 1 45 9 Q52.5 1 60 11 L60 26 Z' fill='url(%23g)'/%3E%3Cpath d='M0 11 Q7.5 1 15 9 Q22.5 1 30 9 Q37.5 1 45 9 Q52.5 1 60 11' fill='none' stroke='%23fbf3df' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E"); animation: pb-slide 7s linear infinite; }
-      #boot .waves.front { top: 124px; }
-      #boot .waves.front i { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='26' viewBox='0 0 60 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%238fd0d6'/%3E%3Cstop offset='1' stop-color='%234f8f98'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 26 L0 11 Q7.5 1 15 9 Q22.5 1 30 9 Q37.5 1 45 9 Q52.5 1 60 11 L60 26 Z' fill='url(%23g)'/%3E%3Cpath d='M0 11 Q7.5 1 15 9 Q22.5 1 30 9 Q37.5 1 45 9 Q52.5 1 60 11' fill='none' stroke='%23fbf3df' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E"); animation: pb-slide 4.6s linear infinite reverse; }
-      #boot .track { position: absolute; left: 0; top: 30px; width: 140px; height: 112px; transform: translateX(0); transition: transform 0.6s ease-out; will-change: transform; }
-      #boot .bob { position: absolute; inset: 0; animation: fw-bob 2.6s ease-in-out infinite; transform-origin: 70px 95px; will-change: transform; }
-      #boot .boat { position: absolute; inset: 0; animation: fw-fold 0.9s cubic-bezier(0.22, 0.9, 0.3, 1.15) both; }
-      #boot .boat .sailg { transform-box: fill-box; transform-origin: 50% 100%; animation: fw-sail 3.4s ease-in-out 0.9s infinite; will-change: transform; }
-      #boot .wake { position: absolute; left: -4px; top: 98px; width: 40px; height: 14px; }
-      #boot .wake b { position: absolute; right: 0; top: 4px; width: 12px; height: 3px; border-radius: 50%; background: #fbf3df;
-        animation: pb-wake 1.6s linear infinite; will-change: transform, opacity; }
-      #boot .wake b:nth-child(2) { top: 9px; animation-delay: -0.55s; }
-      #boot .wake b:nth-child(3) { top: 1px; animation-delay: -1.1s; }
-      #boot .status { margin: 10px 0 0; text-align: center; font-size: 13px; letter-spacing: 0.14em; color: #7a6248; min-height: 1.3em; }
-      #boot .status .pct { font-variant-numeric: tabular-nums; }
+      /* the ten cards: the journey in ten steps — each flips up as its percent is reached (owner decision, 2026-12-11) */
+      #boot .cards { display: flex; justify-content: center; align-items: flex-end; gap: 6px; margin: 13px 0 2px; perspective: 460px; }
+      #boot .c { position: relative; width: 42px; height: 56px; flex: none; background: #fbf3df; border: 1px solid #d6c29b; border-radius: 3px;
+        box-shadow: 0 1px 2px rgba(60, 35, 15, 0.18); transform-origin: 50% 100%; transform: rotateX(86deg);
+        transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.45, 1), background 0.4s; }
+      #boot .c:nth-child(odd) { rotate: -1.1deg; }
+      #boot .c:nth-child(even) { rotate: 0.9deg; }
+      #boot .c .ic { position: absolute; left: 50%; top: 8px; width: 20px; height: 20px; transform: translateX(-50%);
+        opacity: 0.22; transition: opacity 0.4s ease 0.15s; }
+      #boot .c .n { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font-size: 10.5px; letter-spacing: 0.05em;
+        color: #8a6e50; font-variant-numeric: tabular-nums; }
+      #boot .c.up { transform: rotateX(0deg); }
+      #boot .c.up .ic { opacity: 1; }
+      #boot .c.up:last-child { background: #fff6de; border-color: #dfae4e; }
+      #boot .status { margin: 9px 0 0; text-align: center; font-size: 13px; letter-spacing: 0.14em; color: #7a6248; min-height: 1.3em; }
       #boot button { display: block; margin: 12px auto 0; padding: 7px 20px 8px; font: italic 15px Georgia, serif; color: #5a3a28; cursor: pointer;
         background: #fbf3df; border: 0; box-shadow: 0 2px 0 #d6c29b, 0 4px 10px rgba(60,35,15,0.25); transform: rotate(0.8deg); }
       #boot button[hidden] { display: none; }
-      #boot.failed .bob, #boot.failed .boat .sailg { animation-play-state: paused; }
-      @keyframes pb-slide { from { transform: translateX(0); } to { transform: translateX(-60px); } }
-      @keyframes fw-bob { 0%, 100% { transform: translateY(0) rotate(-1.6deg); } 50% { transform: translateY(-3px) rotate(1.4deg); } }
-      /* the folded sail breathes: a gentle scale from the foot, as if the wind fills and relaxes it */
-      @keyframes fw-sail { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.955); } }
-      /* the boat settles in as if the paper folds itself up on load */
-      @keyframes fw-fold { from { transform: scale(0.9) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
-      @keyframes fw-drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(12px); } }
-      @keyframes pb-wake { 0% { transform: translateX(0) scale(1); opacity: 0.9; } 100% { transform: translateX(-30px) scale(0.5); opacity: 0; } }
       @media (prefers-reduced-motion: reduce) { #boot * { animation: none !important; transition: none !important; } }
 
     </style>
@@ -99,49 +82,35 @@
         <h1>Faltwerk</h1>
         <p class="sub">ein werk aus faltungen · a little sailboat on a paper sea</p>
         <div class="scene">
-          <div class="sun"></div>
-          <svg class="gull" viewBox="0 0 22 10" width="22" height="10" aria-hidden="true"><path d="M1 7 Q5.5 1 11 6 Q16.5 1 21 7" fill="none" stroke="#8a6e50" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <div class="route"></div>
-          <div class="lighthouse"><svg viewBox="0 0 30 72" width="30" height="72" aria-hidden="true"><ellipse cx="15" cy="68" rx="14" ry="4" fill="#8d8275"/><path d="M8 66 L10 30 H20 L22 66 Z" fill="#f4ecd9"/><path d="M8.6 56 H21.4 L21.9 63 H8.1 Z M9.6 40 H20.4 L20.9 48 H9.1 Z" fill="#c4553a"/><rect x="7" y="27" width="16" height="3" rx="1" fill="#5a3a28"/><rect class="lamp" x="10" y="18" width="10" height="9" rx="1.5" fill="#ffd98a"/><path d="M8 18 L15 9 L22 18 Z" fill="#c4553a"/></svg></div>
-          <div class="waves back"><i></i></div>
-          <div class="track">
-            <div class="wake"><b></b><b></b><b></b></div>
-            <div class="bob">
-              <!-- the paper sailboat: a sail folded along its middle — the Faltwerk signature -->
-              <svg class="boat" viewBox="0 0 140 112" width="140" height="112" aria-hidden="true">
-                <path d="M14 84 Q18 102 40 105 L104 105 Q126 102 132 82 L114 88 L28 88 Z" fill="#ecdcb6" stroke="#bfa57a" stroke-width="1.2" stroke-linejoin="round"/>
-                <path d="M17 91 L130 88.5 L128.5 93.5 L19 96 Z" fill="#c4553a"/>
-                <path d="M14 84 L28 88 L114 88 L132 82" fill="none" stroke="#fbf6ea" stroke-width="1.6" stroke-linejoin="round"/>
-                <path d="M40 105 L104 105" stroke="#d6c29b" stroke-width="1.2"/>
-                <path d="M70 26 L70 88" stroke="#7a4e34" stroke-width="2.4" stroke-linecap="round"/>
-                <g class="sailg">
-                  <path d="M70 24 Q98 36 108 68 Q110 78 102 80 L70 80 Z" fill="#e3d0a8"/>
-                  <path d="M70 24 Q46 38 40 68 Q39 78 48 80 L70 80 Z" fill="#f2e6c8"/>
-                  <path d="M70 24 L70 80" stroke="#c9b184" stroke-width="1.1"/>
-                </g>
-                <path d="M70 16 L88 21 L70 26 Z" fill="#c4553a"/>
-                <path d="M47 88 Q47 72 55 70 Q63 72 63 88 Z" fill="#e8b84a"/>
-                <circle cx="55" cy="62" r="6" fill="#eec39a" stroke="#c9946a" stroke-width="0.8"/>
-              </svg>
-            </div>
-          </div>
-          <div class="waves front"><i></i></div>
+          <img src="/boot-sea.jpg" alt="" aria-hidden="true"/>
           <div class="glow"></div>
         </div>
-        <p class="status"><span class="msg">unfolding the sea</span><span class="sep"> · </span><span class="pct">0</span><span class="pc">%</span></p>
+        <div class="cards" aria-hidden="true">
+          <div class="c"><svg class="ic" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.8" fill="#efc65a"/><g stroke="#efc65a" stroke-width="1.4" stroke-linecap="round"><line x1="10" y1="2" x2="10" y2="4.2"/><line x1="10" y1="15.8" x2="10" y2="18"/><line x1="2" y1="10" x2="4.2" y2="10"/><line x1="15.8" y1="10" x2="18" y2="10"/><line x1="4.4" y1="4.4" x2="6" y2="6"/><line x1="14" y1="14" x2="15.6" y2="15.6"/><line x1="15.6" y1="4.4" x2="14" y2="6"/><line x1="6" y1="14" x2="4.4" y2="15.6"/></g></svg><span class="n">10</span></div>
+          <div class="c"><svg class="ic" viewBox="0 0 20 20"><path d="M2 12.5 Q5 7 8 12.5 Q11 7 14 12.5 Q16.5 9 18 12.5 L18 14.5 Q10 16.8 2 14.5 Z" fill="#4f8f98"/><path d="M3.5 9.5 Q5 7.8 6.4 9.2" fill="none" stroke="#b9e2e2" stroke-width="1.1" stroke-linecap="round"/></svg><span class="n">20</span></div>
+          <div class="c"><svg class="ic" viewBox="0 0 20 20"><path d="M3.5 12 L16.5 12 L14.2 15.4 L5.8 15.4 Z" fill="#c4553a"/><line x1="10" y1="3.6" x2="10" y2="12" stroke="#5a3a28" stroke-width="1.3" stroke-linecap="round"/><path d="M10 3.8 L10 11 L5.6 11 Z" fill="#f3e8cf" stroke="#c9b184" stroke-width="0.7"/><path d="M10 3.8 L13.4 5 L10 6.2 Z" fill="#c4553a"/></svg><span class="n">30</span></div>
+          <div class="c"><svg class="ic" viewBox="0 0 20 20"><path d="M2 14.5 Q10 9.5 18 14.5 L18 15.8 Q10 17.8 2 15.8 Z" fill="#d9c8a0"/><line x1="10" y1="13.2" x2="10" y2="7.6" stroke="#5a3a28" stroke-width="1.3" stroke-linecap="round"/><path d="M10 7.8 Q12.8 5.4 14.6 7 Q12 8.8 10 7.8 Q8 5.8 5.8 7 Q8 9 10 7.8" fill="#4f8f98"/></svg><span class="n">40</span></div>
+          <div class="c"><svg class="ic" viewBox="0 0 20 20"><line x1="10" y1="16.5" x2="10" y2="11" stroke="#5a3a28" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="8" r="4.4" fill="#c4553a"/><circle cx="7" cy="10" r="2.4" fill="#efc65a"/><circle cx="13.2" cy="9.4" r="2.1" fill="#efc65a"/></svg><span class="n">50</span></div>
+          <div class="c"><svg class="ic" viewBox="0 0 20 20"><path d="M4 15.5 L4 9.4 L10 4.8 L16 9.4 L16 15.5 Z" fill="#f3e8cf" stroke="#c9b184" stroke-width="0.8"/><path d="M2.8 9.8 L10 3.4 L17.2 9.8 L16 10.8 L10 5.8 L4 10.8 Z" fill="#c4553a"/><rect x="8.4" y="11" width="3.2" height="4.5" fill="#5a3a28"/><rect x="12.4" y="10.4" width="2.2" height="2.2" fill="#efc65a"/></svg><span class="n">60</span></div>
+          <div class="c"><svg class="ic" viewBox="0 0 20 20"><ellipse cx="9" cy="12.6" rx="5" ry="2.7" fill="#5a3a28"/><circle cx="14.4" cy="10.2" r="2.5" fill="#5a3a28"/><path d="M13.4 8.2 L14.1 5 L16 7.1 Z" fill="#5a3a28"/><path d="M15.4 9 L17.8 8.3 L17.1 10 Z" fill="#c4553a"/><path d="M4.6 11.2 Q2.4 9.2 3.4 7.4 Q4.2 9.6 5.8 9.9 Z" fill="#5a3a28"/><rect x="5.8" y="14.6" width="1.4" height="2.6" fill="#5a3a28"/><rect x="11.4" y="14.6" width="1.4" height="2.6" fill="#5a3a28"/></svg><span class="n">70</span></div>
+          <div class="c"><svg class="ic" viewBox="0 0 20 20"><ellipse cx="10" cy="11.2" rx="4.4" ry="3.1" fill="#efc65a"/><path d="M8.2 8.4 L8.2 14 M10.8 8.1 L10.8 14.3" stroke="#5a3a28" stroke-width="1.3"/><circle cx="5.4" cy="10.4" r="0.8" fill="#5a3a28"/><path d="M8.6 8.2 Q7 4.6 9.6 5.6 Q10.2 7.2 9 8.2 M11.6 8 Q13.2 4.6 15.2 6.2 Q14.2 8 12 8.2" fill="none" stroke="#c9b184" stroke-width="0.9"/></svg><span class="n">80</span></div>
+          <div class="c"><svg class="ic" viewBox="0 0 20 20"><path d="M5 14.5 L5 8.6 L3.8 5.4 L7 7 Q10 5.8 13 7 L16.2 5.4 L15 8.6 L15 14.5 Q10 16.4 5 14.5 Z" fill="#5a3a28"/><circle cx="7.8" cy="10.6" r="0.7" fill="#f3e8cf"/><circle cx="12.2" cy="10.6" r="0.7" fill="#f3e8cf"/><path d="M9 12.6 Q10 13.4 11 12.6" fill="none" stroke="#f3e8cf" stroke-width="0.7" stroke-linecap="round"/></svg><span class="n">90</span></div>
+          <div class="c"><svg class="ic" viewBox="0 0 20 20"><line x1="6" y1="2.8" x2="6" y2="17.2" stroke="#5a3a28" stroke-width="1.4" stroke-linecap="round"/><path d="M6 3.4 L16 5.4 L12.4 8 L16 10.6 L6 12.6 Z" fill="#c4553a"/></svg><span class="n">100</span></div>
+        </div>
+        <p class="status"><span class="msg">unfolding the sea</span></p>
         <button type="button" hidden>try again</button>
       </div>
     </div>
     <script>
       // faltwerk: loading progress (decision D18). main.js calls __boot.stage('assets' | 'world' | 'calibrate'), done(), fail(err).
       // Downloads (0-80 %): bytes of finished /models/ and /textures/ files (PerformanceObserver) against the total that
-      // vite.config.js writes in below. Between files the boat creeps on slowly, so it never looks stuck.
+      // vite.config.js writes in below. Between files the cards creep on slowly, so it never looks stuck.
+      // The ten cards flip up one by one as each 10 % step is reached (owner decision 2026-12-11).
       (function () {
         var TOTAL = Number('%FALTWERK_BOOT_BYTES%') || 15000000;
         var root = document.getElementById('boot');
-        var track = root.querySelector('.track'), scene = root.querySelector('.scene');
-        var msg = root.querySelector('.msg'), pct = root.querySelector('.pct'), btn = root.querySelector('button');
-        var sep = root.querySelector('.sep'), pc = root.querySelector('.pc');
+        var cards = Array.prototype.slice.call(root.querySelectorAll('.c'));
+        var msg = root.querySelector('.msg'), btn = root.querySelector('button');
         var loaded = 0, seen = {}, stage = 'assets', shown = 0, lastGain = Date.now(), over = false, t0 = Date.now();
         var TEXT = { assets: 'unfolding the sea', world: 'folding the islands', calibrate: 'launching the boat', done: 'off we go' };
         function take(list) {
@@ -154,9 +123,8 @@
         catch (e) { /* old browser: the creep alone moves the boat */ }
         function goal() { return stage === 'assets' ? 0.8 * Math.min(1, loaded / TOTAL) : stage === 'world' ? 0.88 : stage === 'calibrate' ? 0.96 : 1; }
         function paint() {
-          var max = Math.max(0, scene.clientWidth - 140 - 40);
-          track.style.transform = 'translateX(' + (shown * max).toFixed(1) + 'px)';
-          var p = Math.round(shown * 100); pct.textContent = p; root.setAttribute('aria-valuenow', p);
+          cards.forEach(function (c, i) { c.classList.toggle('up', shown >= (i + 1) / 10 - 1e-4); });
+          root.setAttribute('aria-valuenow', Math.round(shown * 100));
         }
         function tick() {
           if (over) return;
@@ -175,7 +143,6 @@
           root.classList.add('failed');
           var gl = err && /webgl/i.test(String((err && err.message) || err));
           msg.textContent = err && err.hang ? 'the boat is taking very long' : gl ? 'this browser can\u2019t draw the 3D sea (WebGL is off)' : 'the boat ran aground';
-          sep.hidden = pct.hidden = pc.hidden = true;
           btn.hidden = false;
         }
         btn.addEventListener('click', function () { location.reload(); });
