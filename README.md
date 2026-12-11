@@ -7,20 +7,13 @@ A little paper sailboat on an endless paper sea — **an experiment, still in th
 ![Sailing past an island](docs/shots/2026-12-03-sailing-past-island.jpg)
 
 ```
-npm ci
-npm run dev -- --host --port 4000   # dev server (see "starting the dev server" below)
+npm ci && npx vite --port=4000      # dev server -> http://127.0.0.1:4000/
 node scripts/test-sailing.mjs       # sailing maths checks
 node scripts/sea-map.mjs 7          # ASCII map of the islands for a seed
 ```
 W / S sail up / down · A / D rudder · Tab chart · N night · M music · V view · L board / leave · `?seed=N` another sea
 
-### Starting the dev server (Windows + WSL)
-
-- **Port:** 5273 is the Vite default, but it is taken on Tianyi's machine by the papertrails dev server — use another one, e.g. `--port 4000`.
-- **Windows browser:** Vite binds to `127.0.0.1` (WSL's loopback) by default, which Windows may not see ("connection refused"). Add `--host` and open the WSL IP instead of localhost — `hostname -I` in WSL, e.g. `http://172.19.231.68:4000/`. (`wsl --shutdown` in a PowerShell re-enables 127.0.0.1 forwarding, if it is off.)
-- **One server at a time:** two Vite servers in the same folder share `node_modules/.vite` and invalidate each other's cache ("504 Outdated Optimize Dep").
-- **New files in `public/`** only appear after a dev-server restart (until then Vite answers with the SPA-fallback HTML).
-- Harmless on startup: `Failed to run dependency scan … papercraft/…` — Vite crawling the vendored `WORKING/TOOLS/` templates.
+**If the Windows browser refuses `127.0.0.1:4000`** (the WSL→Windows localhost bridge can go off by itself): `wsl --shutdown` in a PowerShell, then start again. Without a WSL restart: `npx vite --port=4000 --host` and open the WSL IP instead (`hostname -I` in WSL, e.g. `http://172.19.231.68:4000/`).
 
 ## Where to read what
 
