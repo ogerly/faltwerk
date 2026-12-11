@@ -2,7 +2,7 @@
 
 **[Play Faltwerk](https://tianyi-2000.github.io/paperboat/)**
 
-A little paper sailboat on an endless paper sea: a fork of **[Papertrails](https://github.com/xikhar/papertrails)** by Shikhar (MIT), whose pop-up paper-book world, art, engine and sounds this builds on. The original walking game is still here: add `?walk=1` to the URL.
+A little paper sailboat on an endless paper sea — **an experiment, still in the making**: inspired by the work of [xikhar](https://github.com/xikhar) and built on [Papertrails](https://github.com/xikhar/papertrails) (MIT, by Shikhar), whose pop-up paper-book world, art, engine and sounds it keeps. We keep working on it — where things stand: [progress.md](progress.md). The original walking game is still here: add `?walk=1` to the URL.
 
 ![Sailing past an island](docs/shots/2026-12-03-sailing-past-island.jpg)
 

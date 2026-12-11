@@ -4,6 +4,14 @@ Newest first. Each entry: options → what was chosen → why (Tianyi's own word
 
 ---
 
+## D22 — New boot/start graphic: the folded sail (2026-12-11)
+- Tianyi: *"lass uns den grafischen start des Spiels auf unseren Namen anpassen und eine andere Startgrafik verwenden."*
+- **A different graphic, built in code:** the old rowing-boat animation is replaced by the game's own paper **sail**boat — a sail folded along its middle (two panels + a crease line — the Faltwerk signature), a red pennant, the little traveller aboard; plus a soft sun glow, a drifting gull, the dotted route and the lighthouse. Same palette as the game.
+- **Name as the star:** "Faltwerk" stays crisp HTML (not baked into the art — accessible, re-usable, sharp at any DPI); the subtitle carries the name's meaning: *"ein werk aus faltungen · a little sailboat on a paper sea"*.
+- **Motion stays compositor-only (D18):** gentle bob, the folded sail "breathes" (scaleY from the foot), a one-shot fold-in on load, gull drift; `prefers-reduced-motion` off-switch kept. The "lighthouse lights on done" beat becomes a soft gold glow over the whole scene (plus the lamp itself).
+- **Boot mechanics unchanged:** `window.__boot` (stage/done/fail) API, 97 % opacity (D19 — honest governor measurement), 90 s hang timeout with message + "try again", WebGL2 pre-check. `?walk=1` shares the same boot page.
+- *Note:* an AI-generated illustration was attempted first, but the image API needs a balance (empty) — so the graphic is hand-built SVG, which is also the project's own art policy (I3: "build new art in code, no asset pipeline"). If the owner adds balance, a generated image could replace the SVG scene.
+
 ## D21 — Rename the project: Faltwerk (2026-12-11)
 - Tianyi: *"da wir quasi zwei repos zusammengemergt haben, würde ich einen eigenen Namen für unser Spiel finden. Lege ein Workpaper an, in dem wir das ganze Projekt vom Namen her ändern. Wir wollen ein paperspiel daraus machen."*
 - **Faltwerk** (chosen by Tianyi from agent candidates): "a work of folds" — the material truth of paper; a German compound, readable in English; not welded to "boat" or "sea", so it also fits the future variants Tianyi sketched in the same message (dungeons/caves, flying, items — recorded in WP-2026-12-11, not built now).

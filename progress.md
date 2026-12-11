@@ -4,27 +4,36 @@ One entry per working session, newest first.
 
 ---
 
-## Session 4 — 2026-12-11: rename to Faltwerk
+## Session 4 — 2026-12-11: Faltwerk — rename, experiment framing, new start graphic
 
 **Asked**
 - Tianyi: *"da wir quasi zwei repos zusammengemergt haben, würde ich einen eigenen Namen für unser Spiel finden. Lege ein Workpaper an, in dem wir das ganze Projekt vom Namen her ändern. Wir wollen ein paperspiel daraus machen."*
 - Future vision (recorded, **not built**): dungeons/caves, flying, items (chopping wood, collecting, storing — e.g. to build a boat).
+- Tianyi: *".env ist der zugang zu meinem account @ogerly"* + *"die readme anpassen, dass dies ein experiment ist, inspiriert durch https://github.com/xikhar, und dass wir weiter an der sache arbeiten werden."*
+- Tianyi: *"lass uns den grafischen start des Spiels auf unseren Namen anpassen und eine andere Startgrafik verwenden."*
+- Tianyi: *"bevor gepusht wird noch warten"* — commits stay local.
 
 **Did**
 - Owner picked the name from five candidates: **Faltwerk** (D21).
 - Clean rename through the whole project: `// paperboat:` → `// faltwerk:` markers (18 src files + 2 scripts), `window.__paperboat` → `window.__faltwerk`, governor key `paperboat:rung:v1` → `faltwerk:rung:v1` **with one-time localStorage migration** (players keep their quality rung), `%FALTWERK_BOOT_BYTES%` placeholder pair (vite.config.js ↔ index.html), `index.html` title/meta (xikhar credit preserved), `package.json` name + description + `package-lock.json` name fields (targeted edit, not regenerated), docs (README, architecture, D21, READ-AGENT, PROJEKT-READ, WH-001 + filename + INDEX, WH-003/004, WALKTHROUGH.zh URLs untouched).
 - Kept verbatim: upstream credits (Papertrails / xikhar), live URLs + repo name (owner follow-up), local folder paths, closed workpapers, `hermes.log`, `traveller.js` (byte-identical to upstream — 0 diff lines).
 - Verified: 10/10 sailing checks, build ✓, headless **12/12** (title Faltwerk, boot sailing, L flow, `?walk=1` invariant, no page errors), grep sweep: remaining `paperboat` hits are only in the documented keep-list.
+- **README reframed (owner):** now reads as an experiment — *"an experiment, still in the making: inspired by the work of xikhar and built on Papertrails (MIT, by Shikhar) … We keep working on it"*; credit + `?walk=1` intact.
+- **`.env` safety (owner):** the file holds the owner's account access (@ogerly: `GITHUB_API_TOKEN`, `HUGGINGFACE_API_KEY`) — it was untracked but **not** ignored; added to `.gitignore` (verified: `git check-ignore .env` matches, no `.env` in `git status`).
+- **New start graphic (D22):** the boot page's rowing boat is replaced by the game's own paper **sail**boat — folded sail (two panels + crease, the Faltwerk signature), pennant, traveller aboard, sun glow, gull, lighthouse — all in code (SVG + CSS, compositor-only motion: bob, sail "breathing", fold-in on load, reduced-motion off-switch). Name as the star; subtitle *"ein werk aus faltungen · a little sailboat on a paper sea"*. Boot mechanics untouched (`window.__boot`, 97 % opacity D19, hang timeout, WebGL2 pre-check). *Pivot:* AI image generation needs a balance (empty) → hand-built SVG, which is also the I3 art-in-code policy.
+- Re-verified after the boot-page change: headless **12/12** again; boot-page screenshot `docs/shots/2026-12-11-boot-faltwerk.jpg` (checked visually).
 
 **Changed**
-- Edited: 18 `src/` files (name markers + `window.__faltwerk`), `scripts/{test-sailing,sea-map}.mjs`, `vite.config.js`, `index.html`, `package.json`, `package-lock.json` (name fields), `README.md`, `architecture.md`, `decisions.md` (D21), `progress.md`, `READ-AGENT.md`, `PROJEKT-READ.md`, `WORKING/WHITEPAPER/WH-003`, `WH-004`, `WH-INDEX`.
+- Edited: 18 `src/` files (name markers + `window.__faltwerk`), `scripts/{test-sailing,sea-map}.mjs`, `vite.config.js`, `index.html` (title/meta + **new boot scene** CSS/markup/subtitle + `paint()` max), `package.json`, `package-lock.json` (name fields), `README.md` (intro), `architecture.md`, `decisions.md` (D21 + D22), `progress.md`, `READ-AGENT.md`, `PROJEKT-READ.md`, `.gitignore` (+ `.env`), `WORKING/WHITEPAPER/WH-003`, `WH-004`, `WH-INDEX`.
 - Renamed: `WORKING/WHITEPAPER/WH-001-ARCH-paperboat-overview.md` → `WH-001-ARCH-faltwerk-overview.md` (git mv).
-- Added: `src/render/governor.js` legacy-key migration (~8 lines).
+- Added: `src/render/governor.js` legacy-key migration (~8 lines); `docs/shots/2026-12-11-boot-faltwerk.jpg`.
 - No other functional change.
 
 **Stuck or waiting**
 - Owner: rename the GitHub repo (`Tianyi-2000/paperboat` → `…/faltwerk`); then update the canonical/og URLs in `index.html` + the links in README / WH-001 (follow-up).
 - Owner: `public/social-card.jpg` carries the old name as an image (I3: no asset pipeline).
+- Owner: **wait before pushing** (reconfirmed 2026-12-11) — everything so far is local commits only.
+- Optional: add balance to the image API → a generated illustration could replace the SVG boot scene (D22 note).
 
 **Next**
 1. Repo rename + URL follow-up (owner).

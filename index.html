@@ -46,23 +46,28 @@
         clip-path: polygon(0 1.2%, 6% 0, 14% 0.9%, 23% 0, 34% 0.7%, 45% 0, 57% 1%, 68% 0, 79% 0.8%, 90% 0, 100% 1.1%, 99.3% 30%, 100% 62%, 99.4% 100%, 88% 99.2%, 76% 100%, 63% 99.1%, 51% 100%, 38% 99.3%, 25% 100%, 12% 99.2%, 0 100%, 0.6% 64%, 0 31%); }
       #boot h1 { margin: 0; text-align: center; font-weight: normal; font-style: italic; font-size: 34px; letter-spacing: 0.02em; }
       #boot .sub { margin: 2px 0 10px; text-align: center; font-size: 12px; letter-spacing: 0.18em; text-transform: lowercase; color: #8a6e50; }
-      #boot .scene { position: relative; height: 128px; overflow: hidden; }
-      #boot .route { position: absolute; left: 4px; right: 34px; top: 80px; border-top: 2px dotted #c7ad82; }
-      #boot .lighthouse { position: absolute; right: 2px; top: 18px; }
+      #boot .scene { position: relative; height: 150px; overflow: hidden; }
+      #boot .sun { position: absolute; left: 10%; top: -6px; width: 96px; height: 96px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(239, 198, 90, 0.42) 0%, rgba(239, 198, 90, 0) 70%); }
+      #boot .gull { position: absolute; left: 54%; top: 28px; animation: fw-drift 7s ease-in-out infinite; will-change: transform; }
+      #boot .route { position: absolute; left: 4px; right: 34px; top: 104px; border-top: 2px dotted #c7ad82; }
+      #boot .lighthouse { position: absolute; right: 2px; top: 38px; }
       #boot .lighthouse .lamp { transition: fill 0.6s; }
       #boot.lit .lighthouse .lamp { fill: #fff1b8; filter: drop-shadow(0 0 4px #ffcf6a); }
+      #boot .glow { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; pointer-events: none;
+        background: radial-gradient(48% 62% at 88% 42%, rgba(255, 214, 130, 0.45), rgba(255, 214, 130, 0) 72%); }
+      #boot.lit .glow { opacity: 1; }
       #boot .waves { position: absolute; left: 0; right: 0; height: 26px; overflow: hidden; }
       #boot .waves i { position: absolute; inset: 0 auto 0 0; width: calc(200% + 60px); background-repeat: repeat-x; will-change: transform; }
-      #boot .waves.back { top: 80px; opacity: 0.9; }
+      #boot .waves.back { top: 104px; opacity: 0.9; }
       #boot .waves.back i { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='26' viewBox='0 0 60 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23b9e2e2'/%3E%3Cstop offset='1' stop-color='%238cc4c6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 26 L0 11 Q7.5 1 15 9 Q22.5 1 30 9 Q37.5 1 45 9 Q52.5 1 60 11 L60 26 Z' fill='url(%23g)'/%3E%3Cpath d='M0 11 Q7.5 1 15 9 Q22.5 1 30 9 Q37.5 1 45 9 Q52.5 1 60 11' fill='none' stroke='%23fbf3df' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E"); animation: pb-slide 7s linear infinite; }
-      #boot .waves.front { top: 98px; }
+      #boot .waves.front { top: 124px; }
       #boot .waves.front i { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='26' viewBox='0 0 60 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%238fd0d6'/%3E%3Cstop offset='1' stop-color='%234f8f98'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 26 L0 11 Q7.5 1 15 9 Q22.5 1 30 9 Q37.5 1 45 9 Q52.5 1 60 11 L60 26 Z' fill='url(%23g)'/%3E%3Cpath d='M0 11 Q7.5 1 15 9 Q22.5 1 30 9 Q37.5 1 45 9 Q52.5 1 60 11' fill='none' stroke='%23fbf3df' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E"); animation: pb-slide 4.6s linear infinite reverse; }
-      #boot .track { position: absolute; left: 0; top: 34px; width: 120px; height: 64px; transform: translateX(0); transition: transform 0.6s ease-out; will-change: transform; }
-      #boot .bob { position: absolute; inset: 0; animation: pb-bob 2.3s ease-in-out infinite; transform-origin: 60px 50px; will-change: transform; }
-      #boot .hull { position: absolute; left: 0; top: 0; }
-      #boot .oar { position: absolute; left: 56px; top: 36px; width: 60px; height: 10px; transform-origin: 14px 5px; animation: pb-row 1.25s ease-in-out infinite; will-change: transform; }
-      #boot .oar.far { left: 61px; top: 34px; opacity: 0.75; }
-      #boot .wake { position: absolute; left: -6px; top: 50px; width: 40px; height: 14px; }
+      #boot .track { position: absolute; left: 0; top: 30px; width: 140px; height: 112px; transform: translateX(0); transition: transform 0.6s ease-out; will-change: transform; }
+      #boot .bob { position: absolute; inset: 0; animation: fw-bob 2.6s ease-in-out infinite; transform-origin: 70px 95px; will-change: transform; }
+      #boot .boat { position: absolute; inset: 0; animation: fw-fold 0.9s cubic-bezier(0.22, 0.9, 0.3, 1.15) both; }
+      #boot .boat .sailg { transform-box: fill-box; transform-origin: 50% 100%; animation: fw-sail 3.4s ease-in-out 0.9s infinite; will-change: transform; }
+      #boot .wake { position: absolute; left: -4px; top: 98px; width: 40px; height: 14px; }
       #boot .wake b { position: absolute; right: 0; top: 4px; width: 12px; height: 3px; border-radius: 50%; background: #fbf3df;
         animation: pb-wake 1.6s linear infinite; will-change: transform, opacity; }
       #boot .wake b:nth-child(2) { top: 9px; animation-delay: -0.55s; }
@@ -72,12 +77,14 @@
       #boot button { display: block; margin: 12px auto 0; padding: 7px 20px 8px; font: italic 15px Georgia, serif; color: #5a3a28; cursor: pointer;
         background: #fbf3df; border: 0; box-shadow: 0 2px 0 #d6c29b, 0 4px 10px rgba(60,35,15,0.25); transform: rotate(0.8deg); }
       #boot button[hidden] { display: none; }
-      #boot.failed .oar { animation-play-state: paused; }
+      #boot.failed .bob, #boot.failed .boat .sailg { animation-play-state: paused; }
       @keyframes pb-slide { from { transform: translateX(0); } to { transform: translateX(-60px); } }
-      @keyframes pb-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-3px) rotate(1.6deg); } }
-      /* stroke: blade in the water forward (bow side), pulled back toward the stern, lifted out, swung forward in the air */
-      @keyframes pb-row { 0% { transform: rotate(40deg); } 50% { transform: rotate(132deg); } 62% { transform: translateY(-5px) rotate(140deg); }
-        90% { transform: translateY(-5px) rotate(36deg); } 100% { transform: rotate(40deg); } }
+      @keyframes fw-bob { 0%, 100% { transform: translateY(0) rotate(-1.6deg); } 50% { transform: translateY(-3px) rotate(1.4deg); } }
+      /* the folded sail breathes: a gentle scale from the foot, as if the wind fills and relaxes it */
+      @keyframes fw-sail { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.955); } }
+      /* the boat settles in as if the paper folds itself up on load */
+      @keyframes fw-fold { from { transform: scale(0.9) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
+      @keyframes fw-drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(12px); } }
       @keyframes pb-wake { 0% { transform: translateX(0) scale(1); opacity: 0.9; } 100% { transform: translateX(-30px) scale(0.5); opacity: 0; } }
       @media (prefers-reduced-motion: reduce) { #boot * { animation: none !important; transition: none !important; } }
 
@@ -90,20 +97,36 @@
     <div id="boot" role="progressbar" aria-label="Loading Faltwerk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="card">
         <h1>Faltwerk</h1>
-        <p class="sub">a little boat on a paper sea</p>
+        <p class="sub">ein werk aus faltungen · a little sailboat on a paper sea</p>
         <div class="scene">
+          <div class="sun"></div>
+          <svg class="gull" viewBox="0 0 22 10" width="22" height="10" aria-hidden="true"><path d="M1 7 Q5.5 1 11 6 Q16.5 1 21 7" fill="none" stroke="#8a6e50" stroke-width="1.6" stroke-linecap="round"/></svg>
           <div class="route"></div>
           <div class="lighthouse"><svg viewBox="0 0 30 72" width="30" height="72" aria-hidden="true"><ellipse cx="15" cy="68" rx="14" ry="4" fill="#8d8275"/><path d="M8 66 L10 30 H20 L22 66 Z" fill="#f4ecd9"/><path d="M8.6 56 H21.4 L21.9 63 H8.1 Z M9.6 40 H20.4 L20.9 48 H9.1 Z" fill="#c4553a"/><rect x="7" y="27" width="16" height="3" rx="1" fill="#5a3a28"/><rect class="lamp" x="10" y="18" width="10" height="9" rx="1.5" fill="#ffd98a"/><path d="M8 18 L15 9 L22 18 Z" fill="#c4553a"/></svg></div>
           <div class="waves back"><i></i></div>
           <div class="track">
             <div class="wake"><b></b><b></b><b></b></div>
             <div class="bob">
-              <div class="oar far"><svg viewBox="0 0 60 10" width="60" height="10" aria-hidden="true"><path d="M2 5 H46" stroke="#7a4e34" stroke-width="2.6" stroke-linecap="round"/><path d="M44 5 Q50 1 59 3 Q60 5 59 7 Q50 9 44 5 Z" fill="#7a4e34"/><circle cx="14" cy="5" r="1.6" fill="#5a3a28"/></svg></div>
-              <div class="hull"><svg viewBox="0 0 120 64" width="120" height="64" aria-hidden="true"><path d="M60 44 L66 26 Q68 20 74 21 L79 22" fill="none" stroke="#b85a3c" stroke-width="4" stroke-linecap="round"/><path d="M52 44 L55 25 Q60 19 66 23 L69 44 Z" fill="#b85a3c"/><circle cx="61" cy="17" r="6.2" fill="#eec39a" stroke="#c9946a" stroke-width="0.8"/><path d="M54.5 12.8 Q55.6 4.6 61 4.6 Q66.4 4.6 67.5 12.8 Z" fill="#e8b84a"/><path d="M54.7 10.9 H67.3 L67.6 12.9 H54.4 Z" fill="#c4553a"/><ellipse cx="61" cy="13.2" rx="12" ry="2.8" fill="#efc65a"/><path d="M6 36 Q9 52 24 55 L94 55 Q109 52 115 34 L98 39 L22 39 Z" fill="#ecdcb6" stroke="#bfa57a" stroke-width="1.1" stroke-linejoin="round"/><path d="M8.5 42 L111.5 40 L109.5 45 L10.5 46.5 Z" fill="#c4553a"/><path d="M6 36 L22 39 L98 39 L115 34" fill="none" stroke="#fbf6ea" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 55 L94 55" stroke="#d6c29b" stroke-width="1.2"/></svg></div>
-              <div class="oar"><svg viewBox="0 0 60 10" width="60" height="10" aria-hidden="true"><path d="M2 5 H46" stroke="#9a6640" stroke-width="2.6" stroke-linecap="round"/><path d="M44 5 Q50 1 59 3 Q60 5 59 7 Q50 9 44 5 Z" fill="#9a6640"/><circle cx="14" cy="5" r="1.6" fill="#5a3a28"/></svg></div>
+              <!-- the paper sailboat: a sail folded along its middle — the Faltwerk signature -->
+              <svg class="boat" viewBox="0 0 140 112" width="140" height="112" aria-hidden="true">
+                <path d="M14 84 Q18 102 40 105 L104 105 Q126 102 132 82 L114 88 L28 88 Z" fill="#ecdcb6" stroke="#bfa57a" stroke-width="1.2" stroke-linejoin="round"/>
+                <path d="M17 91 L130 88.5 L128.5 93.5 L19 96 Z" fill="#c4553a"/>
+                <path d="M14 84 L28 88 L114 88 L132 82" fill="none" stroke="#fbf6ea" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M40 105 L104 105" stroke="#d6c29b" stroke-width="1.2"/>
+                <path d="M70 26 L70 88" stroke="#7a4e34" stroke-width="2.4" stroke-linecap="round"/>
+                <g class="sailg">
+                  <path d="M70 24 Q98 36 108 68 Q110 78 102 80 L70 80 Z" fill="#e3d0a8"/>
+                  <path d="M70 24 Q46 38 40 68 Q39 78 48 80 L70 80 Z" fill="#f2e6c8"/>
+                  <path d="M70 24 L70 80" stroke="#c9b184" stroke-width="1.1"/>
+                </g>
+                <path d="M70 16 L88 21 L70 26 Z" fill="#c4553a"/>
+                <path d="M47 88 Q47 72 55 70 Q63 72 63 88 Z" fill="#e8b84a"/>
+                <circle cx="55" cy="62" r="6" fill="#eec39a" stroke="#c9946a" stroke-width="0.8"/>
+              </svg>
             </div>
           </div>
           <div class="waves front"><i></i></div>
+          <div class="glow"></div>
         </div>
         <p class="status"><span class="msg">unfolding the sea</span><span class="sep"> · </span><span class="pct">0</span><span class="pc">%</span></p>
         <button type="button" hidden>try again</button>
@@ -131,7 +154,7 @@
         catch (e) { /* old browser: the creep alone moves the boat */ }
         function goal() { return stage === 'assets' ? 0.8 * Math.min(1, loaded / TOTAL) : stage === 'world' ? 0.88 : stage === 'calibrate' ? 0.96 : 1; }
         function paint() {
-          var max = Math.max(0, scene.clientWidth - 120 - 40);
+          var max = Math.max(0, scene.clientWidth - 140 - 40);
           track.style.transform = 'translateX(' + (shown * max).toFixed(1) + 'px)';
           var p = Math.round(shown * 100); pct.textContent = p; root.setAttribute('aria-valuenow', p);
         }
