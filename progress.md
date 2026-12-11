@@ -17,9 +17,10 @@ One entry per working session, newest first.
 - **Rebuilt the boot page (D23):** scene = hero image (`object-fit: cover`) + **10 paper cards flip up** (CSS 3D, `rotateX(86°)→0`, spring easing) with inline-SVG icons sun/wave/boat/island/tree/house/dog/bee/cat/flag + 10–100 %; card N flips at ≥ N/10; done-beat = gold last card + warm shore glow (`.lit`). D18/D19 invariants kept (`__boot` API, 97 % opacity, 90 s hang timeout, WebGL2 pre-check, reduced-motion); status text kept; `%FALTWERK_BOOT_BYTES%` unchanged.
 - Debug wins: Vite serves stale `public/` files (SPA-fallback HTML instead of the image) until restart; two Vite servers sharing `node_modules/.vite` → 504 "Outdated Optimize Dep"; `page.screenshot()` hangs on the boot page → CDP `Page.captureScreenshot` + route-stub `main.js` to hold the page.
 - Verified: build ✓ (`./boot-sea.jpg` relative — GitHub-Pages safe), headless **12/12**, 3 boot-page screenshots (`docs/shots/2026-12-11-boot-cards-{start,mid,done}.jpg`), `traveller.js` untouched (0 diff).
+- **README: dev server startup documented** (owner: *"sauber in der README updaten, wie gestartet wird"*): quick start now `npm run dev -- --host --port 4000` + "Starting the dev server (Windows + WSL)" section — port 5273 taken by the papertrails server, WSL/Windows access (`--host` + WSL IP, e.g. `http://172.19.231.68:4000/`; `wsl --shutdown` re-enables 127.0.0.1 forwarding), one-server rule (shared `.vite` cache → 504s), new `public/` files need a restart, harmless papercraft dependency-scan warning. All verified hands-on (Windows-side curl: HTTP 200 + `boot-sea.jpg` 164407 B).
 
 **Changed**
-- `index.html` (boot scene CSS/markup/JS → image + cards), `public/boot-sea.jpg` (new), `docs/shots/2026-12-11-boot-cards-*.jpg` (3 new), `decisions.md` (D23), `progress.md`, workpaper closed, diary, LTM 18.
+- `index.html` (boot scene CSS/markup/JS → image + cards), `public/boot-sea.jpg` (new), `docs/shots/2026-12-11-boot-cards-*.jpg` (3 new), `decisions.md` (D23), `README.md` (quick start + dev server section), `progress.md`, workpapers closed, diary, LTM 18+19.
 - Untracked (owner call): `docs/boot-candidates/` (9 PNGs + 2 base64 JSON API responses, 33 MB), `edit-test.json`, `edit-test2.json` (sd-server test responses).
 
 **Stuck or waiting**
