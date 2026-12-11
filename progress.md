@@ -4,6 +4,32 @@ One entry per working session, newest first.
 
 ---
 
+## Session 4 — 2026-12-11: rename to Faltwerk
+
+**Asked**
+- Tianyi: *"da wir quasi zwei repos zusammengemergt haben, würde ich einen eigenen Namen für unser Spiel finden. Lege ein Workpaper an, in dem wir das ganze Projekt vom Namen her ändern. Wir wollen ein paperspiel daraus machen."*
+- Future vision (recorded, **not built**): dungeons/caves, flying, items (chopping wood, collecting, storing — e.g. to build a boat).
+
+**Did**
+- Owner picked the name from five candidates: **Faltwerk** (D21).
+- Clean rename through the whole project: `// paperboat:` → `// faltwerk:` markers (18 src files + 2 scripts), `window.__paperboat` → `window.__faltwerk`, governor key `paperboat:rung:v1` → `faltwerk:rung:v1` **with one-time localStorage migration** (players keep their quality rung), `%FALTWERK_BOOT_BYTES%` placeholder pair (vite.config.js ↔ index.html), `index.html` title/meta (xikhar credit preserved), `package.json` name + description + `package-lock.json` name fields (targeted edit, not regenerated), docs (README, architecture, D21, READ-AGENT, PROJEKT-READ, WH-001 + filename + INDEX, WH-003/004, WALKTHROUGH.zh URLs untouched).
+- Kept verbatim: upstream credits (Papertrails / xikhar), live URLs + repo name (owner follow-up), local folder paths, closed workpapers, `hermes.log`, `traveller.js` (byte-identical to upstream — 0 diff lines).
+- Verified: 10/10 sailing checks, build ✓, headless **12/12** (title Faltwerk, boot sailing, L flow, `?walk=1` invariant, no page errors), grep sweep: remaining `paperboat` hits are only in the documented keep-list.
+
+**Changed**
+- Edited: 18 `src/` files (name markers + `window.__faltwerk`), `scripts/{test-sailing,sea-map}.mjs`, `vite.config.js`, `index.html`, `package.json`, `package-lock.json` (name fields), `README.md`, `architecture.md`, `decisions.md` (D21), `progress.md`, `READ-AGENT.md`, `PROJEKT-READ.md`, `WORKING/WHITEPAPER/WH-003`, `WH-004`, `WH-INDEX`.
+- Renamed: `WORKING/WHITEPAPER/WH-001-ARCH-paperboat-overview.md` → `WH-001-ARCH-faltwerk-overview.md` (git mv).
+- Added: `src/render/governor.js` legacy-key migration (~8 lines).
+- No other functional change.
+
+**Stuck or waiting**
+- Owner: rename the GitHub repo (`Tianyi-2000/paperboat` → `…/faltwerk`); then update the canonical/og URLs in `index.html` + the links in README / WH-001 (follow-up).
+- Owner: `public/social-card.jpg` carries the old name as an image (I3: no asset pipeline).
+
+**Next**
+1. Repo rename + URL follow-up (owner).
+2. I22 (first-visit shader hitch), I16 (sea sound), I14 (touch) + D20 polish candidates (session 3).
+
 ## Session 3 — 2026-12-10: L = board & disembark (D20)
 
 **Asked**

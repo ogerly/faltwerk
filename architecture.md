@@ -1,9 +1,9 @@
-# Paperboat — design
+# Faltwerk — design
 
-A fork of [xikhar/papertrails](https://github.com/xikhar/papertrails) (MIT): a Three.js "pop-up book" where a paper traveller walks across an endless page and the scenery folds up around him. Paperboat swaps two parts and keeps the rest.
+A fork of [xikhar/papertrails](https://github.com/xikhar/papertrails) (MIT): a Three.js "pop-up book" where a paper traveller walks across an endless page and the scenery folds up around him. Faltwerk swaps two parts and keeps the rest.
 
 ```
-                      upstream, kept as is                          paperboat, new or changed
+                      upstream, kept as is                          faltwerk, new or changed
  ┌───────────────────────────────────────────────┐   ┌──────────────────────────────────────────────┐
  │ render/  renderer, materials (paper look),     │   │ player/boat.js     the paper sailboat         │
  │          post (AO, tilt-shift, grain), lights, │   │ player/sailing.js  sailing maths (pure)       │
@@ -40,7 +40,7 @@ A fork of [xikhar/papertrails](https://github.com/xikhar/papertrails) (MIT): a T
 - **API** = the WFC's (`seed, get, peek, ensureRegion, size, stats, chunkSize, chunkInfo`) + `field`, `isSea`, `isLandCell`. `main.js` passes it to the world in place of `createWFC`.
 
 ## 4. Drawing the sea (`src/world/book.js`, `src/render/water.js`)
-- `book.js` keeps a **32×32-cell torus** of per-cell data. Paperboat adds a second torus texture with **16×16 half-float samples per cell** of the island field, filled as each cell comes onto the page.
+- `book.js` keeps a **32×32-cell torus** of per-cell data. Faltwerk adds a second torus texture with **16×16 half-float samples per cell** of the island field, filled as each cell comes onto the page.
 - `water.js` has a new **water kind 7 (sea)**. Its mask comes from that field instead of the baked tile print, mapped so 0.5 = water line, 1 = 0.2 units offshore, 0 = top of the beach. Everything upstream draws for ponds then works on the sea: stepped depth bands (deeper = further from land), cream ripple dashes, spreading rings, the light net, the darker waterline, the cream cut rim and sand band. New for the sea: no lily pads, deep water pulled toward blue, and twinkling surf foam that breathes along the beach.
 - `world.js classify()`: a sea cell is water where field < 0, else grass. `isSea` = field < −0.04.
 
@@ -60,7 +60,7 @@ Three instanced sets of paper built in code, about 3 draw calls in all:
 - **Ladder** (`sea.perf.ladder`): high@2× → high@1.5× → med@1.25× → med@1× → low@1× → low@0.75×. Pixel density changes first (no recompile); then upstream's presets (`renderer / lights / post / materials.setQuality`).
 - **Measuring**: every rendered frame feeds the governor. A verdict comes from the **median of a 1.2 s window**; windows restart after a change (0.6 s settle), after a stall over 250 ms, and while the tab is hidden.
 - **Stepping**: median > 19 ms → one rung down; > 33 ms → two. Never up within a session.
-- **Memory**: the rung is saved in localStorage (`paperboat:rung:v1`). The next visit boots one rung better (including the boot-time quality: bake size, anisotropy) and settles again.
+- **Memory**: the rung is saved in localStorage (`faltwerk:rung:v1`). The next visit boots one rung better (including the boot-time quality: bake size, anisotropy) and settles again.
 - **Shaders**: after every step, `renderer.compile(scene, camera)` compiles everything in the scene at once, out of sight.
 - **Sea shader trim**: in `pageColor()` the island field is sampled **before** the ground print; pixels of a sea cell with field < −0.6 (`gDeepSea`) skip the ground print. Sea water also skips the lily-pad maths and the twin-layer fetch.
 

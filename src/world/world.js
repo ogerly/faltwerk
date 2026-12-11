@@ -1175,7 +1175,7 @@ export function createWorld({ scene, assets, wfc, materials, quality }) {
     return (n && inStrip(dx, dz, 0, w)) || (e && inStrip(dx, dz, 1, w)) || (so && inStrip(dx, dz, 2, w)) || (we && inStrip(dx, dz, 3, w));
   }
 
-  const seaField = typeof wfc.field === 'function' ? wfc.field : null; // paperboat (world/seagen.js)
+  const seaField = typeof wfc.field === 'function' ? wfc.field : null; // faltwerk (world/seagen.js)
   /** 0 grass, 1 path, 2 bridge, 3 water. Also leaves the tile-local point in qU/qV and the cell in qCell. */
   let qCell = null;
   function classify(x, z) {
@@ -1188,7 +1188,7 @@ export function createWorld({ scene, assets, wfc, materials, quality }) {
     const rot = ((cell.rot % 4) + 4) % 4;
     for (let i = 0; i < rot; i++) { const t = u; u = v; v = -t; }
     qU = u; qV = v;
-    // paperboat: a 'sea' cell is water below the island field's water line, beach / grass above it
+    // faltwerk: a 'sea' cell is water below the island field's water line, beach / grass above it
     if (cell.model === 'sea') return seaField && seaField(x, z) < 0 ? 3 : 0;
     const s = cell.sockets;
     const onPath = onKind(s, 'path', dx, dz, PW);
@@ -1415,7 +1415,7 @@ export function createWorld({ scene, assets, wfc, materials, quality }) {
       }
       return h;
     },
-    /** paperboat: may the boat float at world (x, z)? (sea generator only; undefined in the walking world) */
+    /** faltwerk: may the boat float at world (x, z)? (sea generator only; undefined in the walking world) */
     isSea: typeof wfc.isSea === 'function' ? (x, z) => wfc.isSea(x, z) : undefined,
     /** 'grass' | 'path' | 'bridge' | 'water' at world (x,z). */
     surfaceAt(x, z) { return SURFACES[classify(x, z)]; },

@@ -3,24 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>Paperboat</title>
-    <meta name="description" content="Sail a little paper boat across an endless paper sea. A fork of Papertrails by xikhar." />
+    <title>Faltwerk</title>
+    <meta name="description" content="Faltwerk — a little paper sailboat on an endless paper sea. A fork of Papertrails by xikhar." />
     <link rel="canonical" href="https://tianyi-2000.github.io/paperboat/" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Paperboat" />
-    <meta property="og:title" content="Paperboat" />
-    <meta property="og:description" content="Sail a little paper boat across an endless paper sea. A fork of Papertrails by xikhar." />
+    <meta property="og:site_name" content="Faltwerk" />
+    <meta property="og:title" content="Faltwerk" />
+    <meta property="og:description" content="Faltwerk — a little paper sailboat on an endless paper sea. A fork of Papertrails by xikhar." />
     <meta property="og:url" content="https://tianyi-2000.github.io/paperboat/" />
     <meta property="og:image" content="https://tianyi-2000.github.io/paperboat/social-card.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The pop-up paper world of Papertrails, which Paperboat builds on." />
+    <meta property="og:image:alt" content="The pop-up paper world of Papertrails, which Faltwerk builds on." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Paperboat" />
-    <meta name="twitter:description" content="Sail a little paper boat across an endless paper sea. A fork of Papertrails by xikhar." />
+    <meta name="twitter:title" content="Faltwerk" />
+    <meta name="twitter:description" content="Faltwerk — a little paper sailboat on an endless paper sea. A fork of Papertrails by xikhar." />
     <meta name="twitter:image" content="https://tianyi-2000.github.io/paperboat/social-card.jpg" />
-    <meta name="twitter:image:alt" content="The pop-up paper world of Papertrails, which Paperboat builds on." />
+    <meta name="twitter:image:alt" content="The pop-up paper world of Papertrails, which Faltwerk builds on." />
     <link rel="icon" href="data:," />
     <style>
       html, body { cursor: none; margin: 0; height: 100%; overflow: hidden; background: #1c130d; }
@@ -33,7 +33,7 @@
         pointer-events: none; user-select: none; opacity: 0; transition: opacity 1.4s ease;
       }
       #hint.on { opacity: 1; }
-      /* paperboat: the loading page (decision D18). Every moving part is an HTML layer animated with CSS transforms,
+      /* faltwerk: the loading page (decision D18). Every moving part is an HTML layer animated with CSS transforms,
          so it keeps rowing on the compositor even while the page is busy compiling. */
       /* 97 %, not 100 %: Chrome skips drawing a canvas that is fully covered, which made the quality calibration
          (render/governor.js) measure frames twice as cheap as they really are. 3 % of the game behind the table colour
@@ -86,10 +86,10 @@
   <body>
     <canvas id="atlas" tabindex="0"></canvas>
     <div id="hint">WASD / click to walk &nbsp;·&nbsp; Shift run &nbsp;·&nbsp; Ctrl slow &nbsp;·&nbsp; Tab map &nbsp;·&nbsp; N night &nbsp;·&nbsp; M music &nbsp;·&nbsp; V view</div>
-    <!-- paperboat: loading page (decision D18). Shown at once, before the game script arrives; see window.__boot below. -->
-    <div id="boot" role="progressbar" aria-label="Loading Paperboat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <!-- faltwerk: loading page (decision D18). Shown at once, before the game script arrives; see window.__boot below. -->
+    <div id="boot" role="progressbar" aria-label="Loading Faltwerk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="card">
-        <h1>Paperboat</h1>
+        <h1>Faltwerk</h1>
         <p class="sub">a little boat on a paper sea</p>
         <div class="scene">
           <div class="route"></div>
@@ -110,11 +110,11 @@
       </div>
     </div>
     <script>
-      // paperboat: loading progress (decision D18). main.js calls __boot.stage('assets' | 'world' | 'calibrate'), done(), fail(err).
+      // faltwerk: loading progress (decision D18). main.js calls __boot.stage('assets' | 'world' | 'calibrate'), done(), fail(err).
       // Downloads (0-80 %): bytes of finished /models/ and /textures/ files (PerformanceObserver) against the total that
       // vite.config.js writes in below. Between files the boat creeps on slowly, so it never looks stuck.
       (function () {
-        var TOTAL = Number('%PAPERBOAT_BOOT_BYTES%') || 15000000;
+        var TOTAL = Number('%FALTWERK_BOOT_BYTES%') || 15000000;
         var root = document.getElementById('boot');
         var track = root.querySelector('.track'), scene = root.querySelector('.scene');
         var msg = root.querySelector('.msg'), pct = root.querySelector('.pct'), btn = root.querySelector('button');

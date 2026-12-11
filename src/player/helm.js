@@ -1,4 +1,4 @@
-// paperboat: the helm. A / D (or Left / Right) hold the rudder; W / S (or Up / Down) step the sail
+// faltwerk: the helm. A / D (or Left / Right) hold the rudder; W / S (or Up / Down) step the sail
 // between furled, half and full (one press = one step, so you don't hold a key the whole trip).
 // controls.js still owns 'input:first' (the hint fades on the first key) and the pointer; click-to-walk is off at sea.
 import { CONFIG } from '../core/config.js';

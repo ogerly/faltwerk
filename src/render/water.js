@@ -85,7 +85,7 @@ export function groundConfig() { return { ...GROUND_DEFAULTS, ...((CONFIG.book &
  * disc = [u east, v south, radius] in world units (ponds only).
  */
 export function waterKind(id) {
-  if (id === 'sea') return { kind: 7, disc: null }; // paperboat: open sea, mask from the island field (uSeaField)
+  if (id === 'sea') return { kind: 7, disc: null }; // faltwerk: open sea, mask from the island field (uSeaField)
   const m = MODELS[id];
   if (!m || !m.tags || !m.tags.includes('water')) return { kind: 0, disc: null };
   const W = CONFIG.world || {};
@@ -159,7 +159,7 @@ uniform vec4 uWat;    // x: time (s), y: ripple opacity, z: reflection, w: float
 uniform vec4 uWat2;   // x: flow speed, y: caustic, z: night streak, w: enabled
 uniform vec4 uGnd;    // x: mottle, y: clumps, z: seam factor, w: path treatment
 uniform vec3 uWatPal[${NB * 4}];
-uniform sampler2D uSeaField;  // paperboat: island field torus (r = signed distance to the water line, world units; < 0 = sea)
+uniform sampler2D uSeaField;  // faltwerk: island field torus (r = signed distance to the water line, world units; < 0 = sea)
 uniform vec4 uSea;            // x: 1 / torus cells, y: beach width factor (land side), z: 1 = sea world, w: torus cells
 float gWatGlow;
 float gPathM;              // round 3: road mask of the ground print (book.js biome path tones use it)
@@ -233,7 +233,7 @@ export function groundBodyGLSL(bakeSize) {
   float isProp = smoothstep(0.03, 0.12, distance(base4.rgb, flat_));
   vec3 base = base4.rgb;
   gPathM = pathMask(base4.rgb) * float((gb >> 5) & 1);
-  ${on ? /* glsl */ `if (!gDeepSea) {   // paperboat: open sea paints over all of this (I19)
+  ${on ? /* glsl */ `if (!gDeepSea) {   // faltwerk: open sea paints over all of this (I19)
     const vec3 GC = ${v3(GC)}; const vec3 PC = ${v3(PC)};
     const vec2 CG0 = vec2(1.02, 0.535); const vec2 CKD = vec2(0.212, 0.11); const float CKD2 = 0.05704;   // chroma (r/g, b/g) of the baked ground, and the step to the baked road
     // soft, wobbling read of the print: a fine hand-cut wobble + a slow one (gentle width variation of roads / beds)
@@ -565,7 +565,7 @@ export function waterBodyGLSL(kinds) {
       // round 3: the bank line wanders (noise-warped mask): uneven width, small inlets and spits
       float wa0 = base4.a;
       bool seaK = wk == 7;
-      // paperboat: the sea's mask is the island field: 0.5 at the water line, 1 about 0.2 units out, 0 at the top of the beach
+      // faltwerk: the sea's mask is the island field: 0.5 at the water line, 1 about 0.2 units out, 0 at the top of the beach
       if (seaK) wa0 = clamp(gSeaF < 0.0 ? 0.5 - gSeaF * 2.5 : 0.5 - gSeaF * uSea.y, 0.0, 1.0);
       float wwin = smoothstep(0.03, 0.3, wa0) * (1.0 - smoothstep(0.75, 0.98, wa0)) * (wk == 6 ? 0.45 : seaK ? 0.3 : 1.0);
       float wa = clamp(wa0 + wwin * ((wNoise(wq + 1.9, 2.0) - 0.5) * 0.22 + (wNoise(wq + 6.3, 7.0) - 0.5) * 0.09
@@ -574,7 +574,7 @@ export function waterBodyGLSL(kinds) {
       float wm = smoothstep(0.5 - aw, 0.5 + aw, wa);
       #define WPAL(o) (w0 * uWatPal[b0 * 4 + o] + w1 * uWatPal[b1 * 4 + o] + w2 * uWatPal[b2 * 4 + o] + w3 * uWatPal[b3 * 4 + o])
       vec3 cSh = WPAL(0); vec3 cDp = WPAL(1); vec3 cRim = WPAL(2); vec3 cFl = WPAL(3);
-      if (seaK) { cDp = mix(cDp, vec3(0.016, 0.13, 0.25), 0.55); cSh = mix(cSh, vec3(0.2, 0.55, 0.58), 0.25); }   // paperboat: open sea leans blue
+      if (seaK) { cDp = mix(cDp, vec3(0.016, 0.13, 0.25), 0.55); cSh = mix(cSh, vec3(0.2, 0.55, 0.58), 0.25); }   // faltwerk: open sea leans blue
       float snowW = (b0 == 2 ? w0 : 0.0) + (b1 == 2 ? w1 : 0.0) + (b2 == 2 ? w2 : 0.0) + (b3 == 2 ? w3 : 0.0);
       float blosW = (b0 == 3 ? w0 : 0.0) + (b1 == 3 ? w1 : 0.0) + (b2 == 3 ? w2 : 0.0) + (b3 == 3 ? w3 : 0.0);
       bool pondK = wk == 1 || wk == 6 || seaK;
@@ -634,7 +634,7 @@ export function waterBodyGLSL(kinds) {
           float rd = length(rc * vec2(1.0, 1.45));
           float ring = max(max(1.0 - smoothstep(0.004, 0.004 + wpx, abs(rd - (0.02 + 0.15 * rt))), (1.0 - smoothstep(0.004, 0.004 + wpx, abs(rd - (0.012 + 0.1 * rt)))) * 0.75), (1.0 - smoothstep(0.0035, 0.0035 + wpx, abs(rd - (0.006 + 0.05 * rt)))) * 0.55);
           rip = max(rip, step(rh, 0.16 + 0.5 * smoothstep(0.0, 0.6, clW)) * ring * (1.0 - rt) * smoothstep(0.0, 0.12, rt) * 0.85);
-          if (!seaK) {   // paperboat: no pads at sea, so skip the maths (I19)
+          if (!seaK) {   // faltwerk: no pads at sea, so skip the maths (I19)
           // lily pads (none on snow): they turn and bob a little, each with its own shadow on the water
           vec2 pg = wq / 0.32; vec2 pid = mod(floor(pg), 800.0); float ph = wHash(pid + 41.3);
           vec2 pc = (fract(pg) - 0.5) * 0.32 - (vec2(wHash(pid + 2.9), wHash(pid + 77.1)) - 0.5) * 0.13 - 0.006 * vec2(sin(T * 0.5 + ph * 30.0), cos(T * 0.41 + ph * 17.0));

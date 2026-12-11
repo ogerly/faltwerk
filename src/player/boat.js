@@ -1,4 +1,4 @@
-// paperboat: the player's paper sailboat. Drop-in replacement for player/traveller.js (same duck-typed API:
+// faltwerk: the player's paper sailboat. Drop-in replacement for player/traveller.js (same duck-typed API:
 // group 'traveller-root', position, velocity, moveDir, speed, update(dt, input), teleport, canStand, canPass, groundAt,
 // 'step' bus events, dispose) so camera, lights, mirror, map, lanterns, scraps and animals keep working.
 //
@@ -311,7 +311,7 @@ export function createBoat({ scene, assets, world, materials, seed = 7, ghost = 
       updateSail(1, sailFactor(s.rel, C));
       updateRig(0);
     },
-    /** paperboat (D20): show/hide the sitter — L boards / disembarks, so the figure is either in the boat or ashore. */
+    /** faltwerk (D20): show/hide the sitter — L boards / disembarks, so the figure is either in the boat or ashore. */
     setSitterVisible(v) { if (sitter) sitter.visible = !!v; },
     dispose() { scene.remove(group); },
   };

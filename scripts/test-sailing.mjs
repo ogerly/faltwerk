@@ -1,4 +1,4 @@
-// paperboat: checks of the pure sailing maths. Run: node scripts/test-sailing.mjs
+// faltwerk: checks of the pure sailing maths. Run: node scripts/test-sailing.mjs
 import assert from 'node:assert/strict';
 import { sea } from '../src/core/config/sea.js';
 import { sailFactor, windAt, createSailState, stepSailing } from '../src/player/sailing.js';

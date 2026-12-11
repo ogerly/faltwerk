@@ -488,7 +488,7 @@ export function createAtlasMap(ctx) {
 
   // ---- the map: explored cells as a printed patchwork ------------------------------------------------------------
   function cellInfo(cx, cz) { try { return wfc.get(cx, cz); } catch { return null; } }
-  // paperboat: a sea cell is charted from the island field (water by depth, sand, grass), not from a tile thumbnail
+  // faltwerk: a sea cell is charted from the island field (water by depth, sand, grass), not from a tile thumbnail
   const seaField = wfc && typeof wfc.field === 'function' ? wfc.field : null;
   const seaThumbs = new Map();
   const SEA_N = 12;

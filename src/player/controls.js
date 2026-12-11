@@ -70,7 +70,7 @@ function buildMarkerGeometry(radius) {
 }
 
 export function createControls({ domElement, camera, traveller, clickToWalk = true }) {
-  let c2w = clickToWalk; // paperboat (D20): runtime switch — the helm steers the boat, click-to-walk walks the figure
+  let c2w = clickToWalk; // faltwerk (D20): runtime switch — the helm steers the boat, click-to-walk walks the figure
   const C = CONFIG.player;
   const down = new Set();
   const out = { x: 0, z: 0 };
@@ -331,7 +331,7 @@ export function createControls({ domElement, camera, traveller, clickToWalk = tr
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (activePointer !== null && e.pointerId !== activePointer) return; // second finger: ignore
     firstInput();
-    if (!c2w) return; // paperboat (D20): while sailing the helm steers; a click only wakes the page
+    if (!c2w) return; // faltwerk (D20): while sailing the helm steers; a click only wakes the page
     activePointer = e.pointerId;
     try { domElement.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events have no capture */ }
     pick(e, false);
@@ -460,7 +460,7 @@ export function createControls({ domElement, camera, traveller, clickToWalk = tr
       out.x = dx * s; out.z = dz * s;
       return out;
     },
-    /** paperboat (D20): enable / disable click-to-walk at runtime (mode switch boat ⇄ walker). */
+    /** faltwerk (D20): enable / disable click-to-walk at runtime (mode switch boat ⇄ walker). */
     setClickToWalk(on) { c2w = !!on; },
     dispose() {
       window.removeEventListener('keydown', onKeyDown);

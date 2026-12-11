@@ -1,4 +1,4 @@
-// paperboat: every tunable of the sea fork (boat, sailing, wind, boat motion). Read via CONFIG.sea.
+// faltwerk: every tunable of the sea fork (boat, sailing, wind, boat motion). Read via CONFIG.sea.
 // Units: world units (a tile is 2), seconds, degrees where the key says Deg.
 export const sea = {
   /** true = sail the paper boat; ?walk=1 in the URL brings back the upstream walking traveller. */

@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// paperboat: the loading page (index.html, decision D18) measures download progress against the total size of the
+// faltwerk: the loading page (index.html, decision D18) measures download progress against the total size of the
 // game's assets. This writes that total into the page in dev and in the build.
 function bootBytes() {
   const total = () => {
@@ -16,7 +16,7 @@ function bootBytes() {
     for (const d of ['public/models', 'public/textures']) if (fs.existsSync(d)) walk(d);
     return n;
   };
-  return { name: 'paperboat-boot-bytes', transformIndexHtml: (html) => html.replace('%PAPERBOAT_BOOT_BYTES%', String(total())) };
+  return { name: 'faltwerk-boot-bytes', transformIndexHtml: (html) => html.replace('%FALTWERK_BOOT_BYTES%', String(total())) };
 }
 
 export default defineConfig({

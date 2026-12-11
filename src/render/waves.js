@@ -1,4 +1,4 @@
-// paperboat: paper-theatre sea (decision D3). Three instanced sets of cut paper, all built in code:
+// faltwerk: paper-theatre sea (decision D3). Three instanced sets of cut paper, all built in code:
 //  - wave strips: scalloped blue cards with a cream top rim, standing on a WORLD lattice (they do not swim with the boat).
 //    They fold up out of the page as the boat comes near (like the tiles), sway sideways like a stage wave machine
 //    (alternate rows opposite ways, amplitude with the wind) and fold down again behind it, near shores and next to the hull.

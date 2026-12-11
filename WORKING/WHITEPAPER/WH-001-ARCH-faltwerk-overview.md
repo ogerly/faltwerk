@@ -1,4 +1,4 @@
-# WH-001 — Paperboat overview: what this project is and how it fits together
+# WH-001 — Faltwerk overview: what this project is and how it fits together
 
 status: stable (accepted by owner 2026-12-09)
 captured: 2026-12-09 (AAMS bootstrap)
@@ -6,10 +6,10 @@ source: README.md, architecture.md, progress.md, decisions.md, src/main.js, pack
 
 ## Identity
 
-**Paperboat** is a little paper sailboat on an endless paper sea: a fork of
+**Faltwerk** is a little paper sailboat on an endless paper sea: a fork of
 [xikhar/papertrails](https://github.com/xikhar/papertrails) (MIT, by Shikhar) — a Three.js
 "pop-up book" where a paper traveller walks an endless page and the scenery folds up around
-him. Paperboat keeps the pop-up paper world, art, engine and sounds, and replaces two parts:
+him. Faltwerk keeps the pop-up paper world, art, engine and sounds, and replaces two parts:
 
 1. the **walking traveller** → a paper sailboat (`src/player/boat.js`, `sailing.js`, `helm.js`),
 2. the **WFC land generator** → an island/sea generator (`src/world/seagen.js`).
@@ -33,7 +33,7 @@ The original walking game is still in: `?walk=1`.
 | `src/world/` | `world.js` (tiles rise/fold, collision), `book.js` (printed page + island-field texture), `seagen.js` (island field + cells), `wfc.js` (upstream land gen, still used by `?walk=1`), `fold.js`, `cards.js`, `tiles.js` |
 | `src/player/` | `boat.js` (the sailboat), `sailing.js` (pure sailing maths), `helm.js` (A/D, W/S), `traveller.js` (upstream walker, `?walk=1`), `controls.js` |
 | `src/render/` | `renderer.js`, `materials.js` (the paper look), `post.js` (AO/tilt-shift/grain), `lights.js`, `daynight.js`, `water.js` (incl. sea kind 7), `waves.js` (paper-theatre sea), `governor.js` (quality ladder) |
-| `src/game/` | `lanterns.js`, `scraps.js` (keepsakes), `lighthouses.js` (paperboat), `atlasmap.js` (Tab chart), `progress.js`, `catalog.js` |
+| `src/game/` | `lanterns.js`, `scraps.js` (keepsakes), `lighthouses.js` (faltwerk), `atlasmap.js` (Tab chart), `progress.js`, `catalog.js` |
 | `src/life/`, `src/audio/`, `src/camera/`, `src/assets/` | ambient life, synthesized paper sounds + music, follow camera + views, asset loader |
 | `scripts/` | `test-sailing.mjs` (10 checks), `sea-map.mjs <seed>` (ASCII island map) |
 | `docs/` | `WALKTHROUGH.zh.md` (中文总览), `shots/` (screenshots per milestone) |

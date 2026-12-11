@@ -6,7 +6,7 @@ import { qualitySettings } from '../core/config.js';
 
 export function createRenderer({ canvas, quality = 'high' }) {
   let q = qualitySettings(quality);
-  let dprCap = Infinity; // paperboat: render/governor.js lowers this before it lowers the quality preset
+  let dprCap = Infinity; // faltwerk: render/governor.js lowers this before it lowers the quality preset
   const ratio = () => Math.min(window.devicePixelRatio || 1, q.maxDpr, dprCap);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -29,7 +29,7 @@ export function createRenderer({ canvas, quality = 'high' }) {
       renderer.shadowMap.enabled = q.shadows;
       renderer.setPixelRatio(ratio());
     },
-    /** paperboat: cap the pixel ratio (applied on the next setSize). */
+    /** faltwerk: cap the pixel ratio (applied on the next setSize). */
     setDprCap(x) { dprCap = x > 0 ? x : Infinity; },
     dispose() { renderer.dispose(); },
   };

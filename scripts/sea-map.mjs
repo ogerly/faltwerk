@@ -1,4 +1,4 @@
-// paperboat: print an ASCII map of the sea world around the start. node scripts/sea-map.mjs [seed] [radiusCells]
+// faltwerk: print an ASCII map of the sea world around the start. node scripts/sea-map.mjs [seed] [radiusCells]
 import { createSeaGen, registerSeaModel } from '../src/world/seagen.js';
 registerSeaModel(null);
 const seed = +(process.argv[2] ?? 7); const R = +(process.argv[3] ?? 24);

@@ -1,4 +1,4 @@
-// paperboat: the sea world. Replaces world/wfc.js with the SAME public API (seed, get, peek, ensureRegion, size, stats,
+// faltwerk: the sea world. Replaces world/wfc.js with the SAME public API (seed, get, peek, ensureRegion, size, stats,
 // chunkSize, chunkInfo) so world.js, book.js, life, lanterns and the atlas map keep working unchanged, plus:
 //   field(x, z)  signed distance-like island field in world units: < 0 sea, > 0 land, 0 = the water line
 //   isSea(x, z)  the boat may float here (field below -hullClear)

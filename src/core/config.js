@@ -10,7 +10,7 @@ import { assets } from './config/assets.js';
 import { life } from './config/life.js';
 import { game } from './config/game.js';
 import { animals } from './config/animals.js';
-import { sea } from './config/sea.js'; // paperboat
+import { sea } from './config/sea.js'; // faltwerk
 
 export const TILE_SIZE = shared.TILE_SIZE;
 export const REVEAL_RADIUS = shared.REVEAL_RADIUS;

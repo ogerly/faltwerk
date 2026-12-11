@@ -1,9 +1,9 @@
 {
-  "name": "papertrails",
+  "name": "faltwerk",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Papertrails - a paper traveller walks across an endless pop-up book (Three.js walking toy)",
+  "description": "Faltwerk — a little paper sailboat on an endless paper sea (Three.js). A fork of Papertrails by xikhar.",
   "license": "MIT",
   "scripts": {
     "dev": "vite",

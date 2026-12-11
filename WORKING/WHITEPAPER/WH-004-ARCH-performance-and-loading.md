@@ -21,7 +21,7 @@ every pixel also runs the water shader.
   a 1.2 s window**; windows restart after a change (0.6 s settle), after a stall over 250 ms,
   and while the tab is hidden.
 - **Stepping:** median > 19 ms → one rung down; > 33 ms → two. **Never up within a session.**
-- **Memory:** the rung is saved in localStorage (`paperboat:rung:v1`); the next visit boots
+- **Memory:** the rung is saved in localStorage (`faltwerk:rung:v1`); the next visit boots
   one rung better (including boot-time quality: bake size, anisotropy) and settles again.
 - **Shaders:** after every step, `renderer.compile(scene, camera)` compiles everything in the
   scene at once, behind the loading page.

@@ -21,7 +21,7 @@ The same numbers drive all three consumers (invariant from WH-001):
 ## The world generator (replaces the WFC for the sea)
 
 Why replace (I1, accepted): the upstream WFC can't express a sea — edges are only grass/path/
-river, 95 of 96 option slots used. Paperboat keeps `wfc.js` alive for `?walk=1`.
+river, 95 of 96 option slots used. Faltwerk keeps `wfc.js` alive for `?walk=1`.
 
 `createSeaGen` returns cells with the **same record as the WFC**
 (`{x, z, tileId, model, rot, sockets, tags, biome}`) and the **same API**

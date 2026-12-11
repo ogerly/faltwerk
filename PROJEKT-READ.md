@@ -1,6 +1,6 @@
 # PROJEKT-READ.md — project-specific rules (owner area)
 
-Project-specific instructions for Paperboat. **AAMS updates never touch this file.**
+Project-specific instructions for Faltwerk. **AAMS updates never touch this file.**
 Referenced from `READ-AGENT.md`; this file belongs to the project, not to AAMS.
 
 ## Owner & language

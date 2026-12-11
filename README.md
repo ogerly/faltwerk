@@ -1,6 +1,6 @@
-# Paperboat
+# Faltwerk
 
-**[Play Paperboat](https://tianyi-2000.github.io/paperboat/)**
+**[Play Faltwerk](https://tianyi-2000.github.io/paperboat/)**
 
 A little paper sailboat on an endless paper sea: a fork of **[Papertrails](https://github.com/xikhar/papertrails)** by Shikhar (MIT), whose pop-up paper-book world, art, engine and sounds this builds on. The original walking game is still here: add `?walk=1` to the URL.
 

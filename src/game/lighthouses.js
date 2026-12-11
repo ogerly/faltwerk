@@ -1,4 +1,4 @@
-// paperboat: lighthouses, the sea's version of the lanterns (decision D1: "light lighthouses by sailing past").
+// faltwerk: lighthouses, the sea's version of the lanterns (decision D1: "light lighthouses by sailing past").
 // Placement is a pure function of the seed: at most one per region of `region` x `region` cells, on a beach (island
 // field between landMin and landMax) of a coast cell, with open water within `reach` so the boat can come close.
 // Each one is a paper tower built in code; it folds up out of the page as the boat approaches (like the tiles) and

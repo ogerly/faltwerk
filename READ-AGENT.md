@@ -1,11 +1,11 @@
 # READ-AGENT.md — AAMS core
 
-Project context + session conventions for **Paperboat** (contract: `.agent.json`,
+Project context + session conventions for **Faltwerk** (contract: `.agent.json`,
 **AAMS/2.7.0**; version marker: `.aams-version`).
 
 ## What you are looking at
 
-**Paperboat** — a little paper sailboat on an endless paper sea. A fork of
+**Faltwerk** — a little paper sailboat on an endless paper sea. A fork of
 `xikhar/papertrails` (MIT): same pop-up paper world, art, engine, sounds; new boat, new sea.
 Live: https://tianyi-2000.github.io/paperboat/ · Original game still at `?walk=1`.
 

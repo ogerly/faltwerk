@@ -1,16 +1,24 @@
-// paperboat: automatic quality (decision D17, issue I19). Measures real frame times and walks DOWN a ladder of
+// faltwerk: automatic quality (decision D17, issue I19). Measures real frame times and walks DOWN a ladder of
 // settings (CONFIG.sea.perf.ladder: pixel density first, then upstream's quality presets) until the median frame
 // is under targetMs. Never steps up within a session (no flicker); the rung is remembered per browser and the next
 // visit starts one rung better, settling again behind the loading page.
 import { CONFIG } from '../core/config.js';
 
-const KEY = 'paperboat:rung:v1';
+const KEY = 'faltwerk:rung:v1';
+const LEGACY_KEY = 'paperboat:rung:v1'; // pre-rename key: migrated once, then dropped
 
 /** Rung to boot with: one better than the one saved last time (0 = best when nothing is saved). */
 export function bootRung() {
   const L = CONFIG.sea.perf.ladder;
   let saved = NaN;
-  try { saved = parseInt(localStorage.getItem(KEY) ?? '', 10); } catch { /* private mode */ }
+  try {
+    // one-time migration: a visitor from before the rename keeps their remembered rung
+    if (localStorage.getItem(KEY) == null) {
+      const old = localStorage.getItem(LEGACY_KEY);
+      if (old != null) { localStorage.setItem(KEY, old); localStorage.removeItem(LEGACY_KEY); }
+    }
+    saved = parseInt(localStorage.getItem(KEY) ?? '', 10);
+  } catch { /* private mode */ }
   return { rung: Number.isFinite(saved) ? Math.max(0, Math.min(L.length - 1, saved - 1)) : 0, saved: Number.isFinite(saved) };
 }
 

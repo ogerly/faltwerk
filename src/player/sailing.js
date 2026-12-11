@@ -1,4 +1,4 @@
-// paperboat: sailing maths. PURE - no three.js, no DOM, no globals - so it runs in node (scripts/test-sailing.mjs).
+// faltwerk: sailing maths. PURE - no three.js, no DOM, no globals - so it runs in node (scripts/test-sailing.mjs).
 //
 // Conventions (same as the traveller): heading h is rotation.y; the bow points along (sin h, cos h) on XZ.
 // h = PI faces north (-Z, up the screen). Rudder +1 (D) turns the bow to starboard (clockwise seen from above),

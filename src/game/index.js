@@ -10,7 +10,7 @@ import { createProgress } from './progress.js';
 import { createScraps } from './scraps.js';
 import { createLanterns } from './lanterns.js';
 import { createAtlasMap } from './atlasmap.js';
-import { createLighthouses } from './lighthouses.js'; // paperboat
+import { createLighthouses } from './lighthouses.js'; // faltwerk
 
 export function createGame(deps) {
   const { seed, traveller, persist = true } = deps;
@@ -24,7 +24,7 @@ export function createGame(deps) {
   const ctx = { ...deps, progress, game };
   game.scraps = createScraps(ctx);
   game.lanterns = createLanterns(ctx);
-  // paperboat: at sea (the world has an island field) lighthouses join the lanterns
+  // faltwerk: at sea (the world has an island field) lighthouses join the lanterns
   game.lighthouses = deps.world && typeof deps.world.isSea === 'function' ? createLighthouses(ctx) : null;
   game.atlasmap = createAtlasMap(ctx);
   const parts = [game.scraps, game.lanterns, game.lighthouses, game.atlasmap].filter(Boolean);
@@ -38,7 +38,7 @@ export function createGame(deps) {
     const cz = Math.round(p.z / TILE_SIZE);
     if (cx !== lastCx || cz !== lastCz) {
       lastCx = cx; lastCz = cz;
-      // paperboat: from a boat you see the water around you, so the chart fills a 3 x 3 patch of cells
+      // faltwerk: from a boat you see the water around you, so the chart fills a 3 x 3 patch of cells
       const r = game.lighthouses ? 1 : 0;
       for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) progress.explore(cx + dx, cz + dz, biomeAt(seed, cx + dx, cz + dz));
     }
