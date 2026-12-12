@@ -1,0 +1,41 @@
+{
+ "_doc": "Front = upright card, anchor bottom-centre at groundY (px, inside the image incl. margin). Floor = flat mat, its dark top edge sits on the card foot.",
+ "versions": {
+  "stone": {
+   "front": {
+    "file": "cave_entrance_stone_front.png",
+    "w": 1056,
+    "h": 800,
+    "ax": 528,
+    "groundY": 756,
+    "openingCenterX": 528,
+    "openingWidth": 270,
+    "tunnelTopY": 381
+   },
+   "floor": {
+    "file": "cave_entrance_stone_floor.png",
+    "w": 588,
+    "h": 428,
+    "topEdgeCenterX": 294
+   }
+  },
+  "mine": {
+   "front": {
+    "file": "cave_entrance_mine_front.png",
+    "w": 1056,
+    "h": 800,
+    "ax": 528,
+    "groundY": 756,
+    "openingCenterX": 528,
+    "openingWidth": 236,
+    "tunnelTopY": 352
+   },
+   "floor": {
+    "file": "cave_entrance_mine_floor.png",
+    "w": 588,
+    "h": 428,
+    "topEdgeCenterX": 294
+   }
+  }
+ }
+}

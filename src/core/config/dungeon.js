@@ -85,4 +85,10 @@ export const dungeon = {
   caveTriggerRadius: 1.1, // the walker steps into the dark pool → descent
   caveHintRadius: 3.0, // the hint lights up
   exitTriggerRadius: 1.2, // the banner cell → back to the cave
+
+  // ---- the cave entrance (owner 2026-12-12: the two new stylised variants) ---------------------------------
+  /** 'auto' (deterministic per seed) | 'stone' | 'mine' — which entrance the world gets. */
+  caveVariant: 'auto',
+  /** World units per art pixel of the cave sheet (1056 px card ≈ 3.3 u wide, ≈ 1.65 tiles). */
+  cavePxUnit: 1 / 320,
 };

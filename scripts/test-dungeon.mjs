@@ -2,15 +2,15 @@
 import assert from 'node:assert/strict';
 import { createDungeonGen } from '../src/world/dungeng.js';
 import { createSeaGen } from '../src/world/seagen.js';
-import { registerCaveModel, CAVE_MODEL } from '../src/world/cave.js';
+import { registerCaveModel, pickCaveVariant, caveModel, CAVE_VARIANTS } from '../src/world/cave.js';
 import { MODELS } from '../src/core/models.js';
 
 let n = 0;
 const ok = (name, fn) => { fn(); n++; console.log('ok  ', name); };
 const SEEDS = [0, 7, 424242, 987654321];
 
-// register the cave model up front (MODELS entry) so the sea generator can serve the cave tile
-registerCaveModel(null, null, null);
+// register the cave models up front (MODELS entries) so the sea generator can serve the cave tile
+registerCaveModel(null, null, 'stone');
 
 ok('deterministic: same (seed, cell) => same cell, two fresh instances', () => {
   const a = createDungeonGen({ seed: 7 });
@@ -170,7 +170,7 @@ ok('fast enough: 2000 cells < 500 ms', () => {
   assert.ok(dt < 500, `${dt} ms`);
 });
 
-ok('cave mouth: deterministic land spot near the first island, not the start', () => {
+ok('cave entrance: deterministic land spot near the first island, not the start', () => {
   for (const seed of SEEDS) {
     const a = createSeaGen({ seed });
     const b = createSeaGen({ seed });
@@ -179,20 +179,38 @@ ok('cave mouth: deterministic land spot near the first island, not the start', (
     const [cx, cz] = a.caveCell;
     assert.ok(cx * cx + cz * cz > 0, 'not the start cell');
     assert.ok(a.isLandCell(cx, cz), 'on land');
-    // the sea generator serves it as the cave tile
+    // the world's variant is deterministic and valid
+    assert.ok(CAVE_VARIANTS.includes(a.caveVariant), `variant ${a.caveVariant}`);
+    assert.equal(pickCaveVariant(seed), a.caveVariant, 'variant matches the pure picker');
+    // the sea generator serves the cell as the cave tile of that variant
     const c = a.get(cx, cz);
-    assert.equal(c.tileId, CAVE_MODEL, 'the cell is the cave tile');
+    assert.equal(c.tileId, caveModel(a.caveVariant), 'the cell is the cave tile');
+    assert.equal(c.model, c.tileId, 'model = tileId');
+    assert.ok(c.tags.includes('cave'), 'tagged for the trigger');
   }
 });
 
-ok('cave model registration: joins MODELS idempotently (sea pattern)', () => {
+ok('cave model registration: both variants join MODELS idempotently (sea pattern)', () => {
   const before = Object.keys(MODELS).length;
-  registerCaveModel(null, null, null); // no assets yet: the MODELS entry must still appear, and stay unique
-  assert.ok(MODELS[CAVE_MODEL], 'MODELS entry');
-  assert.deepEqual(MODELS[CAVE_MODEL].sockets, { n: 'grass', e: 'grass', s: 'grass', w: 'grass' });
-  assert.ok(MODELS[CAVE_MODEL].tags.includes('open'), 'standable');
-  assert.ok(MODELS[CAVE_MODEL].tags.includes('cave'), 'tagged for the trigger');
+  registerCaveModel(null, null, 'mine'); // no assets yet: the MODELS entries must still appear, and stay unique
+  for (const v of CAVE_VARIANTS) {
+    assert.ok(MODELS[caveModel(v)], `MODELS entry ${v}`);
+    assert.deepEqual(MODELS[caveModel(v)].sockets, { n: 'grass', e: 'grass', s: 'grass', w: 'grass' });
+    assert.ok(MODELS[caveModel(v)].tags.includes('open'), 'standable');
+    assert.ok(MODELS[caveModel(v)].tags.includes('cave'), 'tagged for the trigger');
+  }
   assert.equal(Object.keys(MODELS).length, before, 'idempotent: no duplicate MODELS entry');
+});
+
+ok('cave variant picker: deterministic per seed, covers both variants across seeds', () => {
+  const seen = new Set();
+  for (const seed of [0, 1, 2, 7, 42, 999, 424242, 987654321]) {
+    assert.equal(pickCaveVariant(seed), pickCaveVariant(seed), 'stable');
+    seen.add(pickCaveVariant(seed));
+  }
+  assert.equal(seen.size, 2, 'both variants occur across seeds');
+  assert.equal(pickCaveVariant(7, 'stone'), 'stone', 'forced variant wins');
+  assert.equal(pickCaveVariant(7, 'mine'), 'mine', 'forced variant wins');
 });
 
 console.log(`\n${n} checks passed`);

@@ -11,7 +11,7 @@ import { createSeaGen, registerSeaModel } from './world/seagen.js'; // faltwerk
 import { createWorld } from './world/world.js';
 import { createDungeonGen } from './world/dungeng.js'; // faltwerk (WP DUN): the endless dungeon
 import { createDungeonWorld } from './world/dungeonworld.js'; // faltwerk (WP DUN): the dungeon realm
-import { registerCaveModel } from './world/cave.js'; // faltwerk (WP DUN): the cave mouth on the island
+import { registerCaveModel, loadCaveArt, pickCaveVariant } from './world/cave.js'; // faltwerk (WP DUN): the cave entrance on the island
 import { createDungeonAnimals } from './life/dungeonanimals.js'; // faltwerk (WP DUN): the ambient dungeon creatures
 import { createTraveller } from './player/traveller.js';
 import { createControls } from './player/controls.js';
@@ -75,7 +75,8 @@ async function boot() {
     gen = createDungeonGen({ seed });
     dungeon = createDungeonWorld({ scene, gen, quality });
     await dungeon.ready; // the sheet is small (748 KB) and loads behind the loading page (D18)
-    registerCaveModel(assets, dungeon.tex, dungeon.atlas);
+    const caveArt = await loadCaveArt(); // the cave entrance art (deterministic generator output, I3)
+    registerCaveModel(assets, caveArt, pickCaveVariant(seed)); // the sea pattern: MODELS + the variant's prototype
     dunAnimals = createDungeonAnimals({ scene, gen, tex: dungeon.tex, atlas: dungeon.atlas }); // ambient, no combat (owner)
   }
   // faltwerk: at sea the island generator stands in for the WFC (same API) and the 'sea' tile joins the models

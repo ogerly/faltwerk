@@ -8,7 +8,7 @@
 import { CONFIG, TILE_SIZE } from '../core/config.js';
 import { MODELS, DIRS, DIR_OFFSET, rotateSockets } from '../core/models.js';
 import { biomeAt } from '../core/biomes.js';
-import { CAVE_MODEL, findCaveCell } from './cave.js'; // faltwerk (WP DUN): the cave mouth on the island
+import { findCaveCell, pickCaveVariant, caveModel, CAVE_VARIANTS } from './cave.js'; // faltwerk (WP DUN): the cave entrance on the island
 
 export const SEA_MODEL = 'sea';
 
@@ -89,8 +89,10 @@ export function createSeaGen({ seed = CONFIG.DEFAULT_SEED } = {}) {
     return v;
   }
 
-  // faltwerk (WP DUN): the cave mouth — one deterministic land spot near the first island
+  // faltwerk (WP DUN): the cave entrance — one deterministic land spot near the first island,
+  // one deterministic variant (stone / mine) per world seed
   const caveCell = findCaveCell({ isLandCell, islandX: fiX, islandZ: fiZ });
+  const caveVariant = pickCaveVariant(seed);
   const isCaveCell = (x, z) => x === caveCell[0] && z === caveCell[1];
 
   // ---- island tile pool -----------------------------------------------------------------------------------------
@@ -102,7 +104,7 @@ export function createSeaGen({ seed = CONFIG.DEFAULT_SEED } = {}) {
     pool = [];
     for (const id of Object.keys(MODELS)) {
       const m = MODELS[id];
-      if (id === SEA_MODEL || id === CAVE_MODEL || exclude.has(id) || !m.sockets) continue;
+      if (id === SEA_MODEL || CAVE_VARIANTS.some((v) => caveModel(v) === id) || exclude.has(id) || !m.sockets) continue;
       const kinds = DIRS.map((d) => m.sockets[d]);
       if (kinds.includes('river')) continue;
       const paths = kinds.filter((k) => k === 'path').length;
@@ -138,8 +140,9 @@ export function createSeaGen({ seed = CONFIG.DEFAULT_SEED } = {}) {
   function make(x, z) {
     const biome = biomeAt(seed, x, z);
     if (isCaveCell(x, z) && isLandCell(x, z)) {
-      const m = MODELS[CAVE_MODEL];
-      return Object.freeze({ x, z, tileId: CAVE_MODEL, model: CAVE_MODEL, rot: 0, sockets: m.sockets, tags: m.tags, biome });
+      const cm = caveModel(caveVariant); // the world's cave variant (deterministic per seed)
+      const m = MODELS[cm];
+      return Object.freeze({ x, z, tileId: cm, model: cm, rot: 0, sockets: m.sockets, tags: m.tags, biome });
     }
     if (!isLandCell(x, z)) {
       return Object.freeze({ x, z, tileId: SEA_MODEL, model: SEA_MODEL, rot: 0, sockets: MODELS[SEA_MODEL].sockets, tags: MODELS[SEA_MODEL].tags, biome });
@@ -191,7 +194,8 @@ export function createSeaGen({ seed = CONFIG.DEFAULT_SEED } = {}) {
     field,
     isSea,
     isLandCell,
-    /** faltwerk (WP DUN): the cave mouth cell [cx, cz] (null-safe: the tile only exists on land). */
+    /** faltwerk (WP DUN): the cave entrance cell [cx, cz] + the world's variant ('stone' | 'mine'). */
     caveCell,
+    caveVariant,
   };
 }

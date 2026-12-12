@@ -290,3 +290,56 @@ the fade); D24 hosting untouched (deploy = build + wrangler).
   - Gates after iteration: build green, test-dungeon 13/13, test-sailing 10/10,
     preview serves the new bundle. **Owner re-check pending (more feedback
     coming per the owner).**
+- 2026-12-12 (owner, iteration 2):
+  > *"die höhle müssen wir stylisch umbauen. ich versuche neue bilder dafür es
+  > ist sehr eckig … schau mal hier das sind bessere eingänge, zwei varianten"*
+  → the first cave arch (cut from the dungeon sheet) is too blocky. The owner
+  supplied a NEW art-in-code generator + two stylised entrance variants in
+  `WORKING/TOOLS/dungeon/`:
+  - `gen-cave-entrance.py` — the generator (imports the dungeon-sheet helpers,
+    I3-compliant). Documented home `scripts/`, writes `public/textures/art/cave/`.
+  - **`stone`** — a mossy rock mound with a carved arch, sun emblem, two torches,
+    vines, a layered dark tunnel.
+  - **`mine`** — a timber shaft in red rock: hanging lantern, rails, ore cart,
+    skull sign, pickaxe, crystals.
+  - Each variant = an upright **front card** (1056×800, cut-out silhouette,
+    `groundY` anchor) + a flat **floor mat** (588×428) whose dark top end meets
+    the card's foot. `cave_entrance.json` carries the anchors.
+  - Preview `2026-12-12-cave-entrance-preview.png` shows both on game sand.
+- 2026-12-12 (iteration 2 implemented — the cave rebuilt on the new art):
+  - Generator moved to its documented home `scripts/gen-cave-entrance.py` and
+    RUN (I3): wrote `public/textures/art/cave/{4 PNGs + cave_entrance.json}` +
+    preview `docs/shots/2026-12-12-cave-entrance-preview.png`. **Outputs verified
+    PIXEL-IDENTICAL to the owner's vendored copies** (0 px diff, JSON equal) —
+    the generator is deterministic, the owner's art is canonical.
+  - `src/world/cave.js` REWRITTEN around the new art (replaces the dungeon-sheet
+    arch): `CAVE_VARIANTS = ['stone','mine']`, `caveModel(v) = 'cave_' + v`;
+    `findCaveCell` now starts its ring scan SOUTH (the cave faces the approach /
+    camera side); `pickCaveVariant(seed)` is deterministic per seed
+    (`CONFIG.dungeon.caveVariant` forces 'stone'/'mine', default 'auto');
+    `loadCaveArt()` loads the JSON + 4 PNGs behind the loading page (D18).
+    `registerCaveModel(assets, art, variant)` (the sea pattern) joins BOTH
+    variants into the frozen MODELS table (so the sea generator can exclude them)
+    but gives a prototype to only the SELECTED variant (world.js pre-scans
+    `assets.modelIds` — one unused variant would just cost batch capacity).
+    The prototype = a meadow clone (keeps the printed base page) + the upright
+    front card (its `groundY` line on y=0, bottom edge sinks into the page) +
+    the flat floor mat leading south into the tunnel. Scale = `cavePxUnit: 1/320`
+    (the 1056 px card ≈ 3.3 u wide ≈ 1.65 tiles — a proper landmark, the 0.6 u
+    traveller reads small against it).
+  - `src/world/seagen.js`: the cave cell now serves the world's variant
+    (`tileId/model = caveModel(caveVariant)`), both variants excluded from the
+    sea tile pool, `caveVariant` exposed on the gen API.
+  - `src/main.js`: loads the cave art + registers the selected variant (sea
+    pattern, before `registerSeaModel` + `createSeaGen`), so the walker / realm
+    switch / triggers are UNCHANGED (the cave mouth is still one land cell near
+    the first island; the descent trigger + hint radii stay as tuned in iteration 1).
+  - `src/core/config/dungeon.js`: + `caveVariant` ('auto'|'stone'|'mine') +
+    `cavePxUnit` (1/320) — both owner-tunable without code.
+  - `scripts/test-dungeon.mjs`: cave checks updated for the two variants + a new
+    "variant picker" check (deterministic per seed, both variants occur across
+    seeds, forced variant wins). **14/14 green; test-sailing 10/10 green; build
+    green; all 5 cave assets served 200; preview on the new bundle.**
+  - **Owner re-check pending:** which variant the world rolled (stone vs mine),
+    the scale / stance of the entrance, and that it reads as a proper door into
+    the dungeon (not a blocky arch).
