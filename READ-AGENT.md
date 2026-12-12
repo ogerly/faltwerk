@@ -7,7 +7,7 @@ Project context + session conventions for **Faltwerk** (contract: `.agent.json`,
 
 **Faltwerk** — a little paper sailboat on an endless paper sea. A fork of
 `xikhar/papertrails` (MIT): same pop-up paper world, art, engine, sounds; new boat, new sea.
-Live: https://tianyi-2000.github.io/paperboat/ · Original game still at `?walk=1`.
+Live: https://ogerly.github.io/faltwerk/ (home repo `ogerly/faltwerk` since 2026-12-12) · Original game still at `?walk=1`.
 
 **Start here, in order:**
 

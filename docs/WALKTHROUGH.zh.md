@@ -1,6 +1,6 @@
 # 纸船出海 · 中文总览（给 Tianyi）
 
-> 每个工作 session 结束都会更新。最后更新：2026-12-03（第 2 个 session）
+> 每个工作 session 结束都会更新。最后更新：2026-12-12（仓库搬到 ogerly/faltwerk；此前 2026-12-03 第 2 个 session）
 
 ## 一句话
 把 xikhar/papertrails（MIT 许可的 Three.js"立体书纸艺"散步游戏）fork 过来，改成**一条纸帆船在无边的纸海上航行**。船开近时，岛像立体书一样从书页上折起来；海面上立着一排排剪纸浪；岛边有灯塔等你开过去点亮。
@@ -20,8 +20,8 @@
 
 `npm run build` 能通过；无头 Chrome 里 60 fps；`?walk=1` 原版游戏完全没受影响。
 
-**已经上线**：**https://tianyi-2000.github.io/paperboat/**（2026-12-03 按你说的 commit、push、开了 GitHub Pages）。
-代码在 github.com/Tianyi-2000/paperboat 的 `main` 和 `sea` 两个分支上，内容一样。以后每次 push 到 `main`，网站会自动重新部署。
+**已经上线**：**https://ogerly.github.io/faltwerk/**（2026-12-03 按你说的 commit、push、开了 GitHub Pages；2026-12-12 仓库搬到新家 ogerly/faltwerk）。
+代码在 github.com/ogerly/faltwerk 的 `main` 分支上（2026-12-12 从 Tianyi-2000/paperboat 搬来）。以后每次 push 到 `main`，网站会自动重新部署。
 
 ## 第 2 个 session：画面卡顿 + 划船加载页（你提的两件事）
 

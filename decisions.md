@@ -23,7 +23,7 @@ Newest first. Each entry: options → what was chosen → why (Tianyi's own word
 - Tianyi: *"da wir quasi zwei repos zusammengemergt haben, würde ich einen eigenen Namen für unser Spiel finden. Lege ein Workpaper an, in dem wir das ganze Projekt vom Namen her ändern. Wir wollen ein paperspiel daraus machen."*
 - **Faltwerk** (chosen by Tianyi from agent candidates): "a work of folds" — the material truth of paper; a German compound, readable in English; not welded to "boat" or "sea", so it also fits the future variants Tianyi sketched in the same message (dungeons/caves, flying, items — recorded in WP-2026-12-11, not built now).
 - What it touched: all project-name references — `// faltwerk:` comment markers, `window.__faltwerk` dev handle, governor key `faltwerk:rung:v1` (**with a one-time localStorage migration from `paperboat:rung:v1`**, so players keep their remembered quality rung), the `%FALTWERK_BOOT_BYTES%` placeholder pair, `index.html` title/meta (the xikhar credit stays), `package.json` name + description, `package-lock.json` name fields (targeted edit, not regenerated), docs (README, architecture, decisions, READ-AGENT, PROJEKT-READ, whitepapers, WALKTHROUGH.zh).
-- Kept verbatim: upstream credits (Papertrails / xikhar), the live URL and repo name (owner follow-up: rename the GitHub repo, then update the URLs), local folder paths, closed workpapers, `traveller.js` (byte-identical to upstream — still 0 diff lines).
+- Kept verbatim: upstream credits (Papertrails / xikhar), the live URL and repo name (**follow-up done 2026-12-12**: home repo is now `ogerly/faltwerk`, all URLs updated — see D16), local folder paths, closed workpapers, `traveller.js` (byte-identical to upstream — still 0 diff lines).
 
 ## D20 — L = board & disembark (2026-12-10)
 - Tianyi: *"wenn wir Ufer erreichen könnten wir L benutzen und aus und einzusteigen. Wenn wir ein Boot finden, können wir mit L einsteigen und segeln."*
@@ -57,7 +57,7 @@ Newest first. Each entry: options → what was chosen → why (Tianyi's own word
 ## D16 — Publish: commit, push, GitHub Pages from `main` (2026-12-03)
 - Tianyi: *"commit and push it, turn on github pages"*.
 - How **(Claude's choices)**: commit on `sea`, push it, then fast-forward the fork's `main` to `sea`. The Pages workflow that came with upstream only deploys from `main`, and we can't edit workflows (I7). Turn on Actions for the fork and set Pages to "GitHub Actions". The page is retitled **Faltwerk**, with credit and its share links pointing at our own URL, not upstream's site.
-- URL: https://tianyi-2000.github.io/paperboat/
+- URL: https://tianyi-2000.github.io/paperboat/ → **https://ogerly.github.io/faltwerk/** (2026-12-12, home repo moved to `ogerly/faltwerk`)
 
 ## D15 — The chart fills a 3 × 3 patch of cells around the boat (2026-12-03) **(Claude's suggestion)**
 - Upstream marks only the cell under the walker as explored. A one-cell-wide strip looked thin on a sea chart, and from a boat you see the water around you. "Explored" counts grow faster as a result.
