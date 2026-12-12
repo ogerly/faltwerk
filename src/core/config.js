@@ -11,6 +11,7 @@ import { life } from './config/life.js';
 import { game } from './config/game.js';
 import { animals } from './config/animals.js';
 import { sea } from './config/sea.js'; // faltwerk
+import { dungeon } from './config/dungeon.js'; // faltwerk (WP DUN)
 
 export const TILE_SIZE = shared.TILE_SIZE;
 export const REVEAL_RADIUS = shared.REVEAL_RADIUS;
@@ -39,6 +40,7 @@ export const CONFIG = {
   game,
   animals,
   sea,
+  dungeon,
   QUALITY,
 };
 
