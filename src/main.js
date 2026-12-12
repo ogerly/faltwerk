@@ -272,6 +272,7 @@ async function boot() {
   }
   function enterDungeon() {
     if (transitioning || realm !== 'surface' || !gen) return;
+    if (!dungeon.loaded) { flashHint('the cave is still dark — the page below did not load'); return; } // atlas failed: no void
     transitioning = true;
     fade(1, () => {
       realm = 'dungeon';
