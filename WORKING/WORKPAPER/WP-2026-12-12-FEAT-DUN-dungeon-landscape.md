@@ -183,3 +183,72 @@ the fade); D24 hosting untouched (deploy = build + wrangler).
   the game matches the approved reference look exactly; the script stays in
   `scripts/` as the generator (I3) and can be re-run for new variants.
 - 2026-12-12 (P0 done): all atlas rects verified inside the sheet; P0 gate green.
+- 2026-12-12 (P1 done, commit `cdee7cd`): `src/world/dungeng.js` — the endless
+  dungeon generator with the SAME public contract as wfc/seagen (`get/peek/
+  ensureRegion/size/stats/chunkSize:8` + dungeon extras `isFloor/isExitCell/
+  exitTrigger/exitSpawn/corrE/corrS/parentOf/roomOf`); deterministic (no
+  Math.random), chunk-independent. Room lattice (block 10) + parent-corridor
+  chain ⇒ one connected network by construction; exit room at the origin
+  (banner [4,0], trigger [4,3], spawn [4,5], two lit torches [3,0]/[5,0]).
+  `src/core/config/dungeon.js` (registered in `config.js`) + `scripts/test-
+  dungeon.mjs`: **11/11 checks green**, `test-sailing.mjs` still 10/10.
+- 2026-12-12 (P2 + P3, in this session): the dungeon realm + cave mouth +
+  ambient creatures. New files:
+  - `src/world/cave.js` — the `cave_entrance` tile. **Sea pattern** (registerSeaModel):
+    joins MODELS + the assets' prototype map as a **meadow clone** (keeps the
+    printed `base` plane — the page the tile stands on) + a paper arch (the
+    sheet's `wall_arch` card) + side cards + a dark mouth pool (the trigger
+    zone). `findCaveCell`: deterministic ring search on the sea gen's land
+    field near `firstIsland` (world→cell conversion, 4-neighbour land check,
+    start cell kept clear). One art source for cave + dungeon.
+  - `src/world/dungeonworld.js` — the dungeon realm. Streams a 10-cell window
+    around the walker from `dungeng.js`; 4 InstancedMeshes (floor/wall/prop/
+    glow) + one shared Lambert material, per-instance UV rect `aRect`
+    (animals.js idiom) = 4 draw calls. Floors flat at y=0; walls anchored at
+    the cell's south edge (make_map), 192 px = 3 u tall; props hang from their
+    TOP edge (the sheet convention — verified against a crop composite), 3 u
+    tall wall top; glow = additive `glow_warm` billboards (radius × 2, the
+    reference render's warm pools). Light rig: dim purple hemisphere ambient
+    (the reference's unlit dark) + 3 PointLights bound to the nearest LIT
+    props (intensity/decay scaled like the surface lantern, CONFIG.render.
+    lantern; flicker at atlas `flickerHz` + hash phase). Walker contract:
+    `isWalkable/heightAt(=0)/clearance/surfaceAt('path')` — clearance =
+    distance to the nearest non-floor cell boundary (verified against
+    traveller.js's circle-vs-clearance physics). No shadow maps (baked paper
+    shadows); precompile behind the fade fills the window FIRST so the first
+    visible frame has no program compile.
+  - `src/life/dungeonanimals.js` — the 6 species (skeleton, rat, mouse, bat,
+    snake, spider), ONE InstancedMesh + depth material (2 draw calls), pose
+    records from the atlas (`px/unit` world sizes, `ax` anchor, `footY` feet
+    margin — the animals.js idiom, SCALE 1.5). Spawns = the generator's pure
+    (seed, cell) records; a 24-slot pool serves the 6-cell window (pop-in
+    spring = the surface animals' scale spring; release at the window edge).
+    Ambient only (owner: no combat): idle → short walks inside the room
+    (floor-checked, step-back on walls), face-flip paper squash, bats hover in
+    a slow circle. No Math.random (hash2f everywhere).
+  - `src/world/seagen.js` — the cave cell: `findCaveCell` at a deterministic
+    land spot near `firstIsland`; `make()` serves it as the `cave_entrance`
+    tile (excluded from the sea's tile pool + random picks).
+  - `src/main.js` — the realm system: `realmWorld` facade (stable object,
+    delegates to the active realm → traveller.js/controls.js UNTOUCHED);
+    `enterDungeon/leaveDungeon` (fade → facade switch → teleport → precompile
+    → snap → fade); `applyLook` swaps background/fog/light rig + realm groups;
+    `setSurfaceVisible` hides the surface (world, **book + table** — found:
+    the page is NOT a child of world.group), boat, waves, life, animals;
+    the surface FREEZES while below (world/life/animals/game/daynight not
+    updated); Tab/E chart gated (capture listener, registered BEFORE atlasmap
+    so stopImmediatePropagation wins); **board blocked in the dungeon**
+    (found: distance check across realms would let the player board the moored
+    boat from below — now: "the boat stays above"); trigger: cave pool
+    (radius 1.1, hint at 3.0) → descend; banner trigger cell (radius 1.2) →
+    back to the cave. `?walk=1`: `sailing=false` ⇒ none of this exists
+    (invariant 1 verified: createSeaGen is never called).
+  - `scripts/test-dungeon.mjs` — +2 checks: cave cell deterministic/on land/served
+    as the cave tile (4 seeds); cave MODELS registration idempotent. **13/13
+    green; test-sailing.mjs 10/10 green; build green (70 modules).**
+- 2026-12-12 (P2+P3 gates): build + both check suites green; `?walk=1`
+  invariant structurally intact (sailing-gated); cave + realm + creatures
+  code-complete. **Remaining gate (owner): the feel check in the browser** —
+  cave on the island, descent, dungeon look vs the reference render, creatures
+  alive, ascent via the banner. P4 (docs D25/WH-001/README/WALKTHROUGH.zh/LTM/
+  diary + deploy) follows after the owner's sign-off.

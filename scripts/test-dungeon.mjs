@@ -1,10 +1,16 @@
 // faltwerk (WP DUN P1): checks of the endless dungeon generator's maths. Run: node scripts/test-dungeon.mjs
 import assert from 'node:assert/strict';
 import { createDungeonGen } from '../src/world/dungeng.js';
+import { createSeaGen } from '../src/world/seagen.js';
+import { registerCaveModel, CAVE_MODEL } from '../src/world/cave.js';
+import { MODELS } from '../src/core/models.js';
 
 let n = 0;
 const ok = (name, fn) => { fn(); n++; console.log('ok  ', name); };
 const SEEDS = [0, 7, 424242, 987654321];
+
+// register the cave model up front (MODELS entry) so the sea generator can serve the cave tile
+registerCaveModel(null, null, null);
 
 ok('deterministic: same (seed, cell) => same cell, two fresh instances', () => {
   const a = createDungeonGen({ seed: 7 });
@@ -162,6 +168,31 @@ ok('fast enough: 2000 cells < 500 ms', () => {
   for (let i = 0; i < 2000; i++) g.get((i * 131) % 121 - 60, (i * 89) % 101 - 50);
   const dt = Date.now() - t0;
   assert.ok(dt < 500, `${dt} ms`);
+});
+
+ok('cave mouth: deterministic land spot near the first island, not the start', () => {
+  for (const seed of SEEDS) {
+    const a = createSeaGen({ seed });
+    const b = createSeaGen({ seed });
+    assert.ok(Array.isArray(a.caveCell) && a.caveCell.length === 2, 'cave cell exists');
+    assert.deepEqual(a.caveCell, b.caveCell, 'deterministic');
+    const [cx, cz] = a.caveCell;
+    assert.ok(cx * cx + cz * cz > 0, 'not the start cell');
+    assert.ok(a.isLandCell(cx, cz), 'on land');
+    // the sea generator serves it as the cave tile
+    const c = a.get(cx, cz);
+    assert.equal(c.tileId, CAVE_MODEL, 'the cell is the cave tile');
+  }
+});
+
+ok('cave model registration: joins MODELS idempotently (sea pattern)', () => {
+  const before = Object.keys(MODELS).length;
+  registerCaveModel(null, null, null); // no assets yet: the MODELS entry must still appear, and stay unique
+  assert.ok(MODELS[CAVE_MODEL], 'MODELS entry');
+  assert.deepEqual(MODELS[CAVE_MODEL].sockets, { n: 'grass', e: 'grass', s: 'grass', w: 'grass' });
+  assert.ok(MODELS[CAVE_MODEL].tags.includes('open'), 'standable');
+  assert.ok(MODELS[CAVE_MODEL].tags.includes('cave'), 'tagged for the trigger');
+  assert.equal(Object.keys(MODELS).length, before, 'idempotent: no duplicate MODELS entry');
 });
 
 console.log(`\n${n} checks passed`);

@@ -9,6 +9,10 @@ import { loadAssets } from './assets/loader.js';
 import { createWFC } from './world/wfc.js';
 import { createSeaGen, registerSeaModel } from './world/seagen.js'; // faltwerk
 import { createWorld } from './world/world.js';
+import { createDungeonGen } from './world/dungeng.js'; // faltwerk (WP DUN): the endless dungeon
+import { createDungeonWorld } from './world/dungeonworld.js'; // faltwerk (WP DUN): the dungeon realm
+import { registerCaveModel } from './world/cave.js'; // faltwerk (WP DUN): the cave mouth on the island
+import { createDungeonAnimals } from './life/dungeonanimals.js'; // faltwerk (WP DUN): the ambient dungeon creatures
 import { createTraveller } from './player/traveller.js';
 import { createControls } from './player/controls.js';
 import { createBoat } from './player/boat.js'; // faltwerk
@@ -60,10 +64,25 @@ async function boot() {
   bootUI('stage', 'world');
   materials.setTextures(assets.textures);
   const lights = createLights({ scene, quality });
+  // faltwerk (WP DUN): the dungeon realm — the endless world below the cave mouth. The cave tile is
+  // registered from the SAME dungeon sheet, so the sea generator can place it on the island.
+  let realm = 'surface'; // 'surface' | 'dungeon'
+  let gen = null;
+  let dungeon = null;
+  let dunAnimals = null;
+  let cavePos = null;
+  if (sailing) {
+    gen = createDungeonGen({ seed });
+    dungeon = createDungeonWorld({ scene, gen, quality });
+    await dungeon.ready; // the sheet is small (748 KB) and loads behind the loading page (D18)
+    registerCaveModel(assets, dungeon.tex, dungeon.atlas);
+    dunAnimals = createDungeonAnimals({ scene, gen, tex: dungeon.tex, atlas: dungeon.atlas }); // ambient, no combat (owner)
+  }
   // faltwerk: at sea the island generator stands in for the WFC (same API) and the 'sea' tile joins the models
   if (sailing) registerSeaModel(assets);
   const wfc = sailing ? createSeaGen({ seed }) : createWFC({ seed });
   const world = createWorld({ scene, assets, wfc, materials, quality });
+  if (sailing && wfc.caveCell) cavePos = { x: wfc.caveCell[0] * TILE_SIZE, z: wfc.caveCell[1] * TILE_SIZE };
 
   // faltwerk (D20): the boat and the walker coexist — L boards / disembarks when in reach.
   // ?walk=1 stays the legacy upstream game: the walker only, no boat, no L.
@@ -75,7 +94,18 @@ async function boot() {
     boat = createBoat({ scene, assets: { ...assets, traveller: assets.traveller.clone(true) }, world, materials, seed, ghost: params.get('ghost') === '1' });
     mode = 'sailing';
   }
-  const walker = createTraveller({ scene, assets, world, materials });
+  // faltwerk (WP DUN): a stable world facade — the walker is the only system that crosses realms; it
+  // delegates every query to the realm it is in. traveller.js / controls.js stay untouched: the raycast
+  // onto the y = 0 plane and the canPass delegation keep working in the dungeon (same engine, same way).
+  const realmWorld = {
+    target: world,
+    isWalkable: (x, z) => realmWorld.target.isWalkable(x, z),
+    heightAt: (x, z) => (realmWorld.target.heightAt ? realmWorld.target.heightAt(x, z) : 0) || 0,
+    clearance: (x, z) => (realmWorld.target.clearance ? realmWorld.target.clearance(x, z) : (realmWorld.target.isWalkable(x, z) ? 2 : -0.05)),
+    surfaceAt: (x, z) => (realmWorld.target.surfaceAt ? realmWorld.target.surfaceAt(x, z) : 'stone'),
+    update: (dt, p, d) => realmWorld.target.update(dt, p, d),
+  };
+  const walker = createTraveller({ scene, assets, world: realmWorld, materials });
   if (boat) {
     walker.group.visible = false; // hidden until the first disembark
     walker.group.name = 'traveller-walk'; // the water mirror (water.js) must find the boat as 'traveller-root'
@@ -137,6 +167,10 @@ async function boot() {
     CONFIG.game.scraps.density = CONFIG.sea.game.scrapDensity;
     CONFIG.game.lanterns.catchRadius = CONFIG.sea.game.lanternCatchRadius;
   }
+  // faltwerk (WP DUN): the paper chart (Tab / E) is a surface thing — it must not open in the dungeon.
+  if (gen) window.addEventListener('keydown', (e) => {
+    if (realm === 'dungeon' && (e.code === 'Tab' || e.code === 'KeyE')) e.stopImmediatePropagation();
+  }, true);
   // Gameplay progress is saved independently for each world seed.
   const game = createGame({ scene, renderer, world, wfc, traveller, follow, controls, lights, post, daynight, music, audio, life, assets, materials, seed, quality });
   follow.setAssistGate(game.modal);
@@ -174,6 +208,7 @@ async function boot() {
   }
   function toggleBoard() {
     if (!boat || game.modal()) return;
+    if (realm === 'dungeon') { flashHint('the boat stays above — find the banner first'); return; } // WP DUN: realms don't share space
     const R = CONFIG.sea.embark.radius;
     if (mode === 'sailing') {
       const b = boat.position;
@@ -193,6 +228,80 @@ async function boot() {
       setMode('sailing');
       follow.snap(traveller);
     }
+  }
+
+  // ---- the dungeon realm (WP DUN): the cave mouth on the island, the endless dungeon below -------------
+  const HINT_CAVE = 'a dark cave — walk in to descend';
+  const HINT_DUNGEON = 'the banner marks the way up &nbsp;·&nbsp; the torches light the rooms';
+  const DUN_BG = new THREE.Color(16 / 255, 12 / 255, 22 / 255);
+  let surfBg = null;
+  let transitioning = false;
+  const fadeEl = document.createElement('div');
+  fadeEl.style.cssText = 'position:fixed;inset:0;background:#0a0810;opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:50;';
+  document.body.appendChild(fadeEl);
+  let fadeBusy = false;
+  const fade = (to, cb) => {
+    if (fadeBusy) { setTimeout(() => fade(to, cb), 80); return; }
+    fadeBusy = true;
+    fadeEl.style.opacity = String(to);
+    setTimeout(() => { fadeBusy = false; if (cb) cb(); }, 330);
+  };
+  function setSurfaceVisible(v) {
+    world.group.visible = v;
+    if (world.book) { world.book.group.visible = v; world.book.table.visible = v; } // the page + the table under it
+    if (boat) boat.group.visible = v;
+    if (waves) waves.group.visible = v;
+    if (life) life.group.visible = v;
+    if (animals) animals.mesh.visible = v;
+  }
+  function applyLook(dungeonLook) {
+    if (dungeonLook) {
+      surfBg = scene.background;
+      scene.background = DUN_BG;
+      scene.fog = new THREE.Fog(0x14101c, 16, 34); // the pop at the reveal radius stays hidden in the dark
+      lights.key.visible = false; lights.fill.visible = false; lights.lantern.visible = false; lights.hemi.visible = false;
+      dungeon.group.visible = true;
+      if (dunAnimals) dunAnimals.group.visible = true;
+    } else {
+      scene.background = surfBg;
+      scene.fog = null;
+      lights.key.visible = true; lights.fill.visible = true; lights.lantern.visible = true; lights.hemi.visible = true;
+      dungeon.group.visible = false;
+      if (dunAnimals) dunAnimals.group.visible = false;
+    }
+  }
+  function enterDungeon() {
+    if (transitioning || realm !== 'surface' || !gen) return;
+    transitioning = true;
+    fade(1, () => {
+      realm = 'dungeon';
+      setSurfaceVisible(false);
+      applyLook(true);
+      realmWorld.target = dungeon; // FIRST: the walker's heightAt / clearance must read the dungeon
+      const s = gen.exitSpawn;
+      walker.teleport(s.x * TILE_SIZE, s.z * TILE_SIZE, 0, -1); // faces the banner (north)
+      const p = walker.position;
+      dungeon.update(0.0001, p, follow.camera); // fill the window FIRST ...
+      if (dunAnimals) dunAnimals.update(0.0001, p);
+      precompile(); // ... so the dungeon's programs compile behind the black (no first-sight hitch)
+      follow.snap(traveller);
+      hint.innerHTML = HINT_DUNGEON;
+      fade(0, () => { transitioning = false; });
+    });
+  }
+  function leaveDungeon() {
+    if (transitioning || realm !== 'dungeon' || !cavePos) return;
+    transitioning = true;
+    fade(1, () => {
+      realm = 'surface';
+      realmWorld.target = world;
+      walker.teleport(cavePos.x, cavePos.z + 1.6, 0, 1); // outside the mouth, facing away
+      applyLook(false);
+      setSurfaceVisible(true);
+      follow.snap(traveller);
+      hint.innerHTML = HINT_SAIL;
+      fade(0, () => { transitioning = false; });
+    });
   }
 
   // N: day / night, M: music on / off, L: board / leave (keys only - no on-screen UI)
@@ -228,14 +337,32 @@ async function boot() {
     const rl = hypot2(_right.x, _right.z) || 1;
     state.listener.x = p.x; state.listener.z = p.z;
     state.listener.rightX = _right.x / rl; state.listener.rightZ = _right.z / rl;
-    world.update(dt, p, traveller.moveDir);
+    // faltwerk (WP DUN): the realm owns the world stream and the life layers — the surface freezes
+    // (tiles, boat, waves, life, animals, chart) while the walker is below.
+    if (realm === 'surface') {
+      world.update(dt, p, traveller.moveDir);
+      if (waves) waves.update(dt);
+      daynight.update(dt);
+      if (life) life.update(dt, p, follow.camera);
+      if (animals) animals.update(dt);
+      game.update(dt);
+    } else if (dungeon) {
+      dungeon.update(dt, p, follow.camera);
+      if (dunAnimals) dunAnimals.update(dt, p); // the small lives of the rooms
+    }
+    // the cave mouth (surface) / the banner (dungeon) — on foot, never mid-transition
+    if (gen && !transitioning && !game.modal()) {
+      if (realm === 'surface' && mode === 'walking' && cavePos) {
+        const d = Math.hypot(p.x - cavePos.x, p.z - cavePos.z);
+        if (d < CONFIG.dungeon.caveTriggerRadius) enterDungeon();
+        else if (d < CONFIG.dungeon.caveHintRadius && hint.innerHTML !== HINT_CAVE) hint.innerHTML = HINT_CAVE;
+      } else if (realm === 'dungeon') {
+        const tr = gen.exitTrigger;
+        if (Math.hypot(p.x - tr.x * TILE_SIZE, p.z - tr.z * TILE_SIZE) < CONFIG.dungeon.exitTriggerRadius) leaveDungeon();
+      }
+    }
     views.update(dt);
     follow.update(dt, traveller);
-    if (waves) waves.update(dt);
-    daynight.update(dt);
-    if (life) life.update(dt, p, follow.camera);
-    if (animals) animals.update(dt);
-    game.update(dt);
     lights.update(dt, traveller, follow.camera);
     materials.update(dt);
   }

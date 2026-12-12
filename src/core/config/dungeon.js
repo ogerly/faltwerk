@@ -67,4 +67,9 @@ export const dungeon = {
   // ---- streaming window of the dungeon realm (cells, around the walker) ---------------------------
   revealCells: 10,
   despawnCells: 16,
+
+  // ---- cave / exit triggers (world units) ----------------------------------------------------------------
+  caveTriggerRadius: 1.1, // the walker steps into the dark pool → descent
+  caveHintRadius: 3.0, // the hint lights up
+  exitTriggerRadius: 1.2, // the banner cell → back to the cave
 };
