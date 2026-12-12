@@ -30,8 +30,12 @@ entry in the same session.
 2. The paper look comes from `materials.paper()` + post — **build new art in code**, there is
    no asset pipeline in this repo (I3: Blender scripts are not committed).
 3. One island field (`seagen.field`) drives collision + water shader + chart (D9).
-4. `.github/workflows/` is upstream's — do not edit (I7: token lacks `workflow` scope).
-5. Deploy happens from `main` only; push to `main` redeploys the live site.
+4. **No GitHub Pages (D24):** hosting is Cloudflare Pages (project `faltwerk` →
+   `https://faltwerk-8p5.pages.dev/`, only the built site is uploaded). GitHub Pages was
+   removed 2026-12-12 (pages.yml deleted, Pages site disabled) — it does NOT come back
+   without an explicit owner instruction. R2 is off the table (paid).
+5. Deploy = local `npm run build` + upload to Cloudflare Pages; the repo holds source
+   only (no deploy workflows).
 6. The loading page must never freeze silently (D18/D19).
 
 ## Working conventions

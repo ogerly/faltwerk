@@ -20,8 +20,8 @@
 
 `npm run build` 能通过；无头 Chrome 里 60 fps；`?walk=1` 原版游戏完全没受影响。
 
-**已经上线**：**https://ogerly.github.io/faltwerk/**（2026-12-03 按你说的 commit、push、开了 GitHub Pages；2026-12-12 仓库搬到新家 ogerly/faltwerk）。
-代码在 github.com/ogerly/faltwerk 的 `main` 分支上（2026-12-12 从 Tianyi-2000/paperboat 搬来）。以后每次 push 到 `main`，网站会自动重新部署。
+**线上地址**：**https://faltwerk-8p5.pages.dev/**（Cloudflare Pages 项目 faltwerk，只上传构建好的页面；**GitHub Pages 已按你的要求移除——D24，不再使用，未经你明确指示不会加回来**）。
+代码在 github.com/ogerly/faltwerk 的 `main` 分支上（2026-12-12 从 Tianyi-2000/paperboat 搬来）。部署 = 本地 `npm run build` 后上传到 Cloudflare Pages（项目 faltwerk）。
 
 ## 第 2 个 session：画面卡顿 + 划船加载页（你提的两件事）
 
