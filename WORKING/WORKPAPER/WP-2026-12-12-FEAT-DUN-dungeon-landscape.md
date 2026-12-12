@@ -46,59 +46,127 @@ owner-provided example material in `WORKING/TOOLS/dungeon/`:
   behind the loading page like the others (precompile, calibrate).
 - **Keep-list:** upstream credits, closed workpapers, LTM — untouched.
 
-## Plan (phased, each phase ends with a green check)
+## Plan (revised phases, each ends with a green gate)
 
 ### P0 — art into the repo
-- Check PIL+numpy availability; run `gen-dungeon-sheet.py` from repo root.
-- Outputs land in `public/textures/art/{dungeon.png,dungeon.json}` +
-  `public/maps/dungeon_demo.json` + preview shot `docs/shots/`.
-- Commit art (new, owner-approved material).
-- **Gate:** sheet + atlas load; preview image matches the reference render.
+- Move the generator to its documented home `scripts/gen-dungeon-sheet.py`
+  (its `ROOT` is `dirname(__file__)/..`; the header says run it as
+  `python3 scripts/gen-dungeon-sheet.py`). `WORKING/TOOLS/dungeon/` keeps the
+  reference render + vendored outputs as documentation.
+- Run it (PIL+numpy): writes `public/textures/art/{dungeon.png,dungeon.json}`,
+  `public/maps/dungeon_demo.json`, preview `docs/shots/2026-12-12-dungeon-preview.png`.
+- Verify determinism vs the vendored files (same seed ⇒ same bytes).
+- **Gate:** outputs present + identical to the owner's vendored sheet; preview
+  matches the reference render.
 
-### P1 — dungeon world mode `?dungeon=1`
-- New mode in `main.js` (3rd world): `dungeon` flag → skip sea/boat/waves;
-  build a **dungeon world** from `dungeon_demo.json`:
-  - floors: flat tiles, 1 tile = 2 world units (128 px), atlas-driven
-  - walls: upright cards anchored at the cell's bottom edge, painter's order
-    (rows top→bottom) — front/side/corner/arch/door from the map's wall grid
-  - walkable: the map's `walkable` string drives `canPass/canStand/groundAt`
-    (2.5D like the surface: walker on the floor plane)
-  - camera: follow camera + views reuse; initial position = a spawn cell
-  - no boat, no helm, no waves; walker + click-to-walk active
-- **Gate:** headless: dungeon boots, walker moves between rooms, arches/doors
-  block correctly, sailing + `?walk=1` still 100% green.
+### P1 — the infinite dungeon generator (`src/world/dungeng.js`)
+- Pure JS, no three.js. Same public contract as `wfc.js`/`seagen.js`:
+  `get/peek/ensureRegion/size/stats/chunkSize(8)`; cell =
+  `{x, z, floor, wall, prop, spawn, exit}`.
+- Structure: room lattice (coarse blocks, hashed room centers + radii) and a
+  corridor network — **every room block owns exactly one corridor to its east or
+  south room neighbour** (+ hashed extras) ⇒ one connected network over all
+  blocks (the surface road-network principle). Corridors = deterministic L-shape
+  (midpoint turn), width 1–2.
+- Walls: for each non-floor cell, the exact `make_map` rule (south neighbour
+  walkable → front a–d / banner; east/west → side a/b; north/diagonal → corner;
+  arch/door at corridor mouths by hash).
+- Props (torch/lamp, lit/off + frame parity), spawns (6 species, sparse),
+  floor palette (room-dominant + corridor bias, per-cell jitter).
+- **Exit room** at the dungeon origin (guaranteed floor + banner wall + 2 lit
+  torches + trigger cell) — the only way out, always reachable (network
+  connected).
+- Tunables in `src/core/config/dungeon.js`.
+- **Gate:** `scripts/test-dungeon.mjs` green: determinism, chunk-independence,
+  connectivity (BFS from exit reaches a sample of distant rooms), exit room,
+  wall rule, sparsity, invariants (floor XOR wall per cell).
 
-### P2 — torches, lamps & light
-- props from the map: torch/lamp sprites on wall cards (off/lit_a/lit_b)
-- lighting per `dungeon.json → lights` (color/radius/intensity/flickerHz):
-  ambient darkness + warm additive pools + flicker — the reference render is
-  the target; implementation = lightmap pass or shader (decide in P2, record here)
-- **Gate:** headless screenshot vs reference: warm pools, dark corners, flicker
-  visible; perf budget OK (governor unaffected).
+### P2 — the dungeon realm + cave entrance
+- `src/world/dungeonworld.js`: stream a window around the walker (reveal ~10
+  cells / despawn ~16); instanced paper cards from `dungeon.png` — floors (flat
+  quads, y=0), walls (upright quads anchored at the cell's SOUTH edge,
+  192 px = 3 u tall, painter's order by row), props (mounted cards + additive
+  glow billboards, `glow_warm`), all sharing ONE Lambert material
+  (animals.js aRect idiom, 1 draw call per class).
+- Walker contract: `isWalkable/heightAt(=0)/clearance/surfaceAt` +
+  `update(dt,p,dir)`; clearance = distance to nearest non-floor cell
+  (walker body radius).
+- **Cave mouth** in the sailing world (registerSeaModel pattern): the sea gen
+  places a `cave_entrance` cell at a deterministic land spot near
+  `firstIsland`; drawn as the wall_arch card + a dark mouth quad (a paper
+  cliff with a black opening). `?walk=1` world: NO cave (invariant 1).
+- **Realm switch** in `main.js` (+ small `src/game/realm.js`): walker receives
+  a stable **facade world** that delegates to surface or dungeon (traveller.js
+  + controls.js unchanged — raycast-to-y=0 + canPass keep working); on
+  transition: fade overlay, teleport walker, toggle realm groups, swap light
+  rig + background, swap animal pools, pause day/night, gate the game modal;
+  the boat stays moored where left. Exit: walk the exit-room trigger → back to
+  the cave.
+- **Gate:** build green; `test-sailing.mjs` still green; headless boot of
+  sailing + `?walk=1` unchanged; cave present at the island; realm switch
+  logic covered by pure checks; full feel verified in the owner's browser.
 
-### P3 — dungeon animals
-- skeleton, rat, mouse, bat, snake, spider from the dungeon atlas
-  (same animals.json contract → reuse `life/animals.js` patterns: 2 draw calls,
-  walk/idle/fly/coil/hang, face-flip)
-- spawns from `dungeon_demo.json`; roving behavior v1 (no combat — open question Q2)
-- **Gate:** headless: creatures animate + stay inside rooms; perf OK.
+### P3 — torch light + dungeon creatures
+- Light rig: purple ambient (0.40, 0.38, 0.52, the reference preview) +
+  3 PointLights bound each frame to the nearest LIT torches/lamps within reach
+  (flicker = atlas `flickerHz` ± hash phase) + the additive glow billboards
+  (radius per atlas `lights.radius`); no shadow maps (the cards carry baked
+  paper shadows).
+- `src/life/dungeonanimals.js`: the 6 species (skeleton, rat, mouse, bat,
+  snake, spider) with the atlas poses (walk/idle/fly/coil), 1 InstancedMesh +
+  depth material (animals.js idiom, 2 draw calls); spawns = pure function of
+  (seed, cell) from the generator; roving inside rooms, face-flip, bats hover;
+  NO combat (owner decision).
+- **Gate:** the owner's browser check vs the reference render: warm pools, dark
+  corners, flicker, creatures alive; perf OK (governor unaffected).
 
-### P4 — polish, docs, deploy, close
-- spawn/exit (open question Q1: `?dungeon=1` only vs cave entrance — default: URL param)
-- full test suite (sailing 10/10, headless 30/30 + new dungeon checks), build
-- deploy to the Worker (build + `npx wrangler deploy`), verify live `?dungeon=1`
+### P4 — polish, tests, docs, deploy, close
+- full check suite (sailing + new dungeon checks), build, deploy to the Worker
+  (build + `npx wrangler deploy`), live verification (the cave at the island,
+  dungeon playable at `https://faltwerk.onlinedemo44.workers.dev/`).
 - docs: decisions (D25), WH-001 (dungeon section), README (one line),
-  WALKTHROUGH.zh (new section), LTM entry, diary, close this workpaper
+  WALKTHROUGH.zh (new section), LTM entry, diary, close this workpaper.
 
-## Open questions (owner, non-blocking)
+## Owner's decisions (2026-12-12, after the plan was presented)
 
-1. **Entry:** v1 = URL param `?dungeon=1` (fast, isolated)? Cave entrance from the
-   sea = a later feature?
-2. **Creatures:** v1 = roving/ambient (like surface animals), **no combat**?
-   (skeletons hold rusty swords, but fighting is a much bigger step)
-3. **Maps:** only the provided `dungeon_demo.json` for now (yes, default)?
+1. **Entry = cave entrance IN the world** — not a URL param. The player finds a
+   cave mouth on the island, disembarks (L), walks in, and explores on foot.
+2. **Creatures = ambient / roving, no combat** (recommended option).
+3. **Maps = ENDLESS, like the other maps**: "die dungeons sollen wie die anderen
+   karten endlos sein. du kannst extras generieren, aber wichtig es muss die selbe
+   spielengine sein. die selbe art und weise." → the dungeon is a procedural,
+   infinite world built with the SAME engine patterns (chunk contract, seeded
+   hash fields, instanced paper cards) as the surface, not a single static 24×16
+   demo map. The provided `dungeon_demo.json` stays the vocabulary/format reference
+   (and its generator the art source), not the playable map.
+
+## Architecture (revised per the owner's decisions)
+
+**Precedent:** the sea was added exactly this way — `world/seagen.js` "replaces
+wfc.js with the SAME public API … so world.js, book.js, life, lanterns and the
+atlas map keep working unchanged" + `registerSeaModel` joins a new tile to the
+frozen MODELS table. The dungeon follows the same pattern:
+
+| piece | what it is | pattern source |
+|---|---|---|
+| `scripts/gen-dungeon-sheet.py` | owner's art-in-code generator (moved to `scripts/`, its documented home; I3 ✓) → `public/textures/art/dungeon.{png,json}` + `public/maps/dungeon_demo.json` + preview shot | the animals-sheet workflow |
+| `src/world/dungeng.js` | **infinite dungeon generator**: same public contract as wfc/seagen (`get/peek/ensureRegion/size/stats/chunkSize:8`), deterministic per (seed, cell), chunk-independent. Room lattice + corridor network (every room block owns one corridor to its east or south neighbour + extras → ONE connected network, the surface road-network principle), walls derived from floor edges (exact rule of `make_map`), torch/lamp props, sparse animal spawns, guaranteed EXIT room at the dungeon origin | `world/seagen.js` (API + hash fields) |
+| `src/world/dungeonworld.js` | **the dungeon realm**: streams a window around the walker; renders floors / walls / props / creatures as instanced paper cards from `dungeon.png` (4 InstancedMeshes, one shared Lambert material, per-instance UV rect `aRect` — the animals.js idiom); walkability = clearance to nearest non-floor cell (the walker contract `isWalkable/heightAt/clearance/surfaceAt`); TILE_SIZE = 2 = atlas `tileWorld` | `life/animals.js` (instanced quads + aRect), `world/world.js` (query API) |
+| cave mouth + realm switch | surface: a `cave_entrance` tile (registerSeaModel pattern) placed at a deterministic land cell near `firstIsland`; drawn as a paper arch (wall_arch card) + dark mouth. Walker gets a **realm-facade world** (stable object delegating to the current realm) so `traveller.js`/`controls.js` (raycast to y=0 + canPass) work UNCHANGED in both realms. Transition: fade → teleport → toggle realm groups, light rig, background, animal pools; boat stays moored; day/night paused; game modal gated. Exit = the exit room (banner wall + 2 lit torches + trigger cell) | main.js board/disembark (D20) |
+| dungeon light rig | purple ambient (0.40, 0.38, 0.52 — the reference preview) + 3 PointLights bound to the nearest LIT torches (flicker at the atlas `flickerHz`) + additive glow billboards (glow_warm) | the reference render `1e6837d6-…png` |
+| `scripts/test-dungeon.mjs` | pure-maths checks (the `test-sailing.mjs` idiom): determinism, chunk-independence (same cell from two orders), exit room, connectivity (BFS from exit reaches neighbouring rooms), wall-derivation rule, spawn sparsity, no floor/wall overlap | `scripts/test-sailing.mjs` |
+
+**Invariants honoured:** `?walk=1` stays the unchanged upstream game (invariant 1 —
+the cave lives in the SAILING world only); sailing untouched; D17/D18/D19 boot
+behaviour untouched (dungeon assets load lazily on first entry, compiled behind
+the fade); D24 hosting untouched (deploy = build + wrangler).
 
 ## Execution log
 
 - 2026-12-12: workpaper opened (request + RFL + plan). Precondition met: tree clean,
   examples committed `6477cbf`, live site healthy (owner: "geht ok").
+- 2026-12-12: owner's three decisions recorded (cave entrance in the world; ambient
+  creatures; ENDLESS dungeon with the SAME engine). Plan revised: the dungeon becomes
+  a second procedural realm (infinite, chunk-contract generator, instanced paper
+  cards, cave mouth on the island) instead of a `?dungeon=1` static-map mode.
+  Architecture table + revised phases P0–P4 recorded.
