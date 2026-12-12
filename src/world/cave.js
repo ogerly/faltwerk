@@ -41,11 +41,13 @@ export function findCaveCell({ isLandCell, islandX, islandZ }) {
 
 /**
  * The world's cave variant — deterministic per seed (CONFIG.dungeon.caveVariant forces one):
- * 'auto' (default) hashes the seed; 'stone' / 'mine' pin it.
+ * 'auto' (default) rolls the rare MINE with probability `caveMineChance` (~15 %, owner: 10–20 %,
+ * "nicht immer und auf jeder insel") — the STONE portal is the common entrance.
  */
 export function pickCaveVariant(seed, forced = CONFIG.dungeon.caveVariant) {
   if (forced === 'stone' || forced === 'mine') return forced;
-  return CAVE_VARIANTS[hash2(seed, 101, 202) % CAVE_VARIANTS.length];
+  const r = hash2(seed, 101, 202) / 4294967296; // [0,1), deterministic per seed
+  return r < CONFIG.dungeon.caveMineChance ? 'mine' : 'stone';
 }
 
 /**

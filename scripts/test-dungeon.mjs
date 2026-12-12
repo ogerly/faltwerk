@@ -4,6 +4,7 @@ import { createDungeonGen } from '../src/world/dungeng.js';
 import { createSeaGen } from '../src/world/seagen.js';
 import { registerCaveModel, pickCaveVariant, caveModel, CAVE_VARIANTS } from '../src/world/cave.js';
 import { MODELS } from '../src/core/models.js';
+import { CONFIG } from '../src/core/config.js';
 
 let n = 0;
 const ok = (name, fn) => { fn(); n++; console.log('ok  ', name); };
@@ -202,15 +203,39 @@ ok('cave model registration: both variants join MODELS idempotently (sea pattern
   assert.equal(Object.keys(MODELS).length, before, 'idempotent: no duplicate MODELS entry');
 });
 
-ok('cave variant picker: deterministic per seed, covers both variants across seeds', () => {
-  const seen = new Set();
+ok('cave variant picker: deterministic; the mine is RARE (~10–20 %), stone is the common door', () => {
   for (const seed of [0, 1, 2, 7, 42, 999, 424242, 987654321]) {
     assert.equal(pickCaveVariant(seed), pickCaveVariant(seed), 'stable');
-    seen.add(pickCaveVariant(seed));
+    assert.ok(['stone', 'mine'].includes(pickCaveVariant(seed)), 'valid variant');
   }
-  assert.equal(seen.size, 2, 'both variants occur across seeds');
   assert.equal(pickCaveVariant(7, 'stone'), 'stone', 'forced variant wins');
   assert.equal(pickCaveVariant(7, 'mine'), 'mine', 'forced variant wins');
+  // owner 2026-12-12: "die mine sollte selten sein, 10–20 %, nicht immer und auf jeder insel"
+  const N = 2000; let mine = 0;
+  for (let s = 0; s < N; s++) if (pickCaveVariant(s) === 'mine') mine++;
+  const f = mine / N;
+  assert.ok(mine > 0, `the mine does occur (${mine}/${N})`);
+  assert.ok(f >= 0.05 && f <= 0.25, `mine share ${f.toFixed(3)} sits in the 10–20 % band (±margin)`);
+});
+
+ok('cave setting: the ring around the entrance is dressed (rocks/hills/forest/grove), approach stays open', () => {
+  const DRESS = new Set(['rocks', 'hills', 'forest', 'grove']);
+  const R = CONFIG.dungeon.caveDressRadius;
+  for (const seed of SEEDS.slice(0, 2)) {
+    const a = createSeaGen({ seed });
+    const [cx, cz] = a.caveCell;
+    let land = 0; let dress = 0;
+    for (let z = cz - R; z <= cz + R; z++) for (let x = cx - R; x <= cx + R; x++) {
+      const d = Math.max(Math.abs(x - cx), Math.abs(z - cz));
+      if (d < 1 || d > R) continue;
+      if (z - cz > 0 && Math.abs(x - cx) <= 1) continue; // the open southern approach corridor
+      if (!a.isLandCell(x, z)) continue;
+      land++;
+      if (DRESS.has(a.get(x, z).tileId)) dress++;
+    }
+    assert.ok(land >= 4, `the ring has land cells (${land})`);
+    assert.ok(dress / land >= 0.25, `dress share around the entrance: ${dress}/${land}`);
+  }
 });
 
 console.log(`\n${n} checks passed`);

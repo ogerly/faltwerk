@@ -343,3 +343,37 @@ the fade); D24 hosting untouched (deploy = build + wrangler).
   - **Owner re-check pending:** which variant the world rolled (stone vs mine),
     the scale / stance of the entrance, and that it reads as a proper door into
     the dungeon (not a blocky arch).
+- 2026-12-12 (owner, iteration 3):
+  > *"das eine mine auftaucht sollte selten sein. nicht imemr und auf jeder insel.
+  > 10 - 20% es sollten auch vermert felsen, steine oder wald und den eingang
+  > in einen dungon geben"*
+  → two asks:
+  1. **The mine shaft is the RARE entrance** (10–20 % of worlds, not the 50/50
+     roll; stone stays the common door).
+  2. **Natural setting around the entrance** — scattered rocks / stones /
+     forest so the entrance reads as grown into the landscape, not a card on
+     plain meadow.
+- 2026-12-12 (iteration 3 implemented):
+  - `pickCaveVariant` now rolls the mine with `caveMineChance` (default
+    **0.15**, inside the owner's 10–20 % band) — deterministic per seed
+    (`hash2(seed,101,202)/2^32`); `caveVariant: 'stone'|'mine'` still forces one.
+  - **Dressing ring:** `seagen.js` boosts the weights of `rocks/hills/forest/grove`
+    in the cells within `caveDressRadius` (2, Chebyshev) of the cave cell
+    (`caveDressBoost` 6×) — the entrance sits in a varied natural cluster.
+    The **southern approach corridor** (the two cells directly in front of the
+    entrance) is excluded from the boost, so the way INTO the dark stays open
+    meadow/page. All three values live in `CONFIG.dungeon` (owner-tunable).
+  - `scripts/test-dungeon.mjs`: the picker check now asserts the RARITY
+    (mine share over 2000 seeds sits in [5 %, 25 %], both variants occur,
+    forced variant wins) + a new "cave setting" check (dress share in the
+    ring ≥ 25 %, approach corridor stays open). **15/15 green; test-sailing
+    10/10 green; build green.**
+  - Verified on the real maps: default seed 7 → **stone** on a small islet
+    (forest + rocks flanking the entrance, open page approach); a mine world
+    (e.g. seed 9) → mine shaft framed by hills / forest / grove.
+- 2026-12-12 (session section closed by the owner):
+  > *"dann sind wir mit dem session abschnitt erstmal fertig. bitte alles
+  > ziwschenspeichern und comitten und pushen. zu github und zu cloudflare"*
+  → the owner signs off this section (the workpaper stays OPEN — more feedback
+    is expected), approves the **live deploy** (P4 deploy part), and asks for
+    everything to be saved / committed / pushed (GitHub + Cloudflare).

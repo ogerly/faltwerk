@@ -95,6 +95,18 @@ export function createSeaGen({ seed = CONFIG.DEFAULT_SEED } = {}) {
   const caveVariant = pickCaveVariant(seed);
   const isCaveCell = (x, z) => x === caveCell[0] && z === caveCell[1];
 
+  // faltwerk (WP DUN, owner 2026-12-12): the entrance sits in a NATURAL setting — scattered rocks /
+  // stones / forest around it (not a wall of blockers; meadow keeps its share so the approach stays open)
+  const DUN = CONFIG.dungeon;
+  const DRESS = new Set(['rocks', 'hills', 'forest', 'grove']);
+  const nearCave = (cx, cz) => {
+    const dx = cx - caveCell[0]; const dz = cz - caveCell[1];
+    const d = Math.max(Math.abs(dx), Math.abs(dz));
+    if (d < 1 || d > DUN.caveDressRadius) return false;
+    if (dz > 0 && Math.abs(dx) <= 1) return false; // the southern approach corridor stays open (the walker walks INTO the dark)
+    return true;
+  };
+
   // ---- island tile pool -----------------------------------------------------------------------------------------
   const exclude = new Set(C.excludeTiles || []);
   const pools = new Map(); // biome -> [{ id, w, single }]
@@ -123,13 +135,15 @@ export function createSeaGen({ seed = CONFIG.DEFAULT_SEED } = {}) {
     const shore = [];
     for (const d of ['s', 'e', 'w', 'n']) { const o = DIR_OFFSET[d]; if (!isLandCell(cx + o[0], cz + o[1])) shore.push(d); }
     const pool = poolFor(biome);
+    const dress = nearCave(cx, cz) ? DUN.caveDressBoost : 1; // natural setting around the entrance (owner)
+    const wOf = (t) => t.w * (DRESS.has(t.id) ? dress : 1);
     let total = 0;
-    for (const t of pool) if (t.id !== avoid && (!t.single || shore.length)) total += t.w;
+    for (const t of pool) if (t.id !== avoid && (!t.single || shore.length)) total += wOf(t);
     if (total <= 0) return { id: 'meadow', lane: null };
     let r = h2(seed, cx, cz, 70 + salt) * total;
     for (const t of pool) {
       if (t.id === avoid || (t.single && !shore.length)) continue;
-      r -= t.w;
+      r -= wOf(t);
       if (r <= 0) return { id: t.id, lane: t.single ? shore[0] : null, single: t.single };
     }
     return { id: 'meadow', lane: null };

@@ -89,6 +89,13 @@ export const dungeon = {
   // ---- the cave entrance (owner 2026-12-12: the two new stylised variants) ---------------------------------
   /** 'auto' (deterministic per seed) | 'stone' | 'mine' — which entrance the world gets. */
   caveVariant: 'auto',
+  /** Chance the world rolls the RARE mine shaft (owner 2026-12-12: 10–20 %, not always / not everywhere).
+      The stone portal is the common entrance. */
+  caveMineChance: 0.15,
   /** World units per art pixel of the cave sheet (1056 px card ≈ 3.3 u wide, ≈ 1.65 tiles). */
   cavePxUnit: 1 / 320,
+  /** Cells (Chebyshev) around the cave that get natural dressing (rocks / hills / forest / grove). */
+  caveDressRadius: 2,
+  /** Weight boost for the dressing tiles within caveDressRadius (a varied, natural setting, not a wall). */
+  caveDressBoost: 6,
 };

@@ -10,3 +10,6 @@ Thumbs.db
 WORKING/LOGS/*
 !WORKING/LOGS/.gitkeep
 WORKING/WORKPAPER/*.tmp
+
+# Python bytecode (art-in-code generators run from scripts/)
+__pycache__/
