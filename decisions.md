@@ -4,10 +4,10 @@ Newest first. Each entry: options → what was chosen → why (Tianyi's own word
 
 ---
 
-## D24 — No GitHub Pages: hosting is Cloudflare Pages (2026-12-12)
+## D24 — No GitHub Pages: hosting is Cloudflare (2026-12-12)
 - Tianyi: *"github pages … dokumentiere das! und halte dich dran. das kommt nicht selbstständig wieder rein wenn ich nichts sage! entferne alles bei uns was gh-pages beinhaltet!"*
 - **GitHub Pages is out — permanently.** Removed 2026-12-12: `.github/workflows/pages.yml` deleted (commit `d5d6dcd`), the Pages site on `ogerly/faltwerk` disabled (API, HTTP 204), all current-state references in the project updated to the new URL. History records (`progress.md`, closed workpapers, LTM) keep their entries — they document what happened at the time.
-- **Hosting = Cloudflare Pages**, project `faltwerk` → live URL **https://faltwerk-8p5.pages.dev/**. Only the built site (`dist/`) is uploaded — source stays in the repo.
+- **Hosting = Cloudflare Worker with static assets** (Worker `faltwerk`) → live URL **https://faltwerk.onlinedemo44.workers.dev/**. Only the built site (`dist/`) is deployed — source stays in the repo. Why Workers and not Pages: **Pages delivery is blocked on this account** (empty 404s even for a single-file root project, owner-confirmed account), while Workers delivery works (the existing `schwertkampf-duell-prototyp` worker runs there). Deploy = `npm run build` + `npx wrangler deploy` (assets-only config, wrangler 4.173.1, Node 22).
 - **R2 is off the table** (paid; owner: *"kann ich nicht anstellen"*).
 - **Rule:** GitHub Pages / GitHub-hosted deployment does NOT come back without an explicit owner instruction. Suggestions that would re-introduce it are out of scope.
 
@@ -64,7 +64,7 @@ Newest first. Each entry: options → what was chosen → why (Tianyi's own word
 ## D16 — Publish: commit, push, GitHub Pages from `main` (2026-12-03)
 - Tianyi: *"commit and push it, turn on github pages"*.
 - How **(Claude's choices)**: commit on `sea`, push it, then fast-forward the fork's `main` to `sea`. The Pages workflow that came with upstream only deploys from `main`, and we can't edit workflows (I7). Turn on Actions for the fork and set Pages to "GitHub Actions". The page is retitled **Faltwerk**, with credit and its share links pointing at our own URL, not upstream's site.
-- URL: https://tianyi-2000.github.io/paperboat/ → **superseded 2026-12-12 by D24 (GitHub Pages removed; hosting is Cloudflare Pages)** → https://faltwerk-8p5.pages.dev/
+- URL: https://tianyi-2000.github.io/paperboat/ → **superseded 2026-12-12 by D24 (GitHub Pages removed; hosting is Cloudflare)** → https://faltwerk.onlinedemo44.workers.dev/
 
 ## D15 — The chart fills a 3 × 3 patch of cells around the boat (2026-12-03) **(Claude's suggestion)**
 - Upstream marks only the cell under the walker as explored. A one-cell-wide strip looked thin on a sea chart, and from a boat you see the water around you. "Explored" counts grow faster as a result.

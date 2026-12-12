@@ -1,6 +1,6 @@
 # Faltwerk
 
-**[Play Faltwerk](https://faltwerk-8p5.pages.dev/)**
+**[Play Faltwerk](https://faltwerk.onlinedemo44.workers.dev/)**
 
 A little paper sailboat on an endless paper sea — **an experiment, still in the making**: inspired by the work of [xikhar](https://github.com/xikhar) and built on [Papertrails](https://github.com/xikhar/papertrails) (MIT, by Shikhar), whose pop-up paper-book world, art, engine and sounds it keeps. We keep working on it — where things stand: [progress.md](progress.md). The original walking game is still here: add `?walk=1` to the URL.
 

@@ -221,3 +221,32 @@ URLs in `index.html` + README + whitepapers (the follow-up recorded in D21/LTM 1
   step:** dashboard banner / Settings → Subscription, or CF support (message
   provided in chat with the full evidence list). The site needs nothing more
   when delivery starts — URL, files, deployment are all in place.
+
+## Follow-up 2 (RESOLVED — same session)
+
+- 2026-12-12: **Owner's breakthrough:** their other working site on the same
+  account (`https://github.com/ogerly/SCHWERTKAMPF-Duell-Prototyp`, local
+  `D:\Entwicklung\Projekte\Games\example-fights\example-combat-duell`) runs as
+  a **Cloudflare Worker** (`schwertkampf-duell-prototyp`, production since
+  2026-09-30, `has_assets: true`, `has_modules: false` = pure static Worker) —
+  and it **serves fine** (HTTP 200, 3.3 MB) at
+  `https://schwertkampf-duell-prototyp.onlinedemo44.workers.dev/`.
+  → **Workers delivery works on this account; only Pages is blocked.**
+- 2026-12-12: **Game deployed as Worker `faltwerk` (static assets):**
+  Node 22.24.0 installed via nvm (additive; Node 20 default untouched);
+  assets-only `wrangler.jsonc` (`name: faltwerk`, `assets.directory: ./dist`)
+  in /tmp/opencode/fw-worker (dist symlinked from the repo);
+  `npx wrangler deploy` (wrangler 4.173.1) → all 23 assets uploaded.
+- 2026-12-12: **LIVE VERIFIED:** `https://faltwerk.onlinedemo44.workers.dev/`
+  → HTTP 200 + `<title>Faltwerk</title>`; all 23 assets → 200 (boot-sea.jpg
+  164 KB, tiles.glb 6.1 MB, atlas.webp 2.9 MB, …); `index.html` → 307 to `/`
+  (normal static-assets behaviour); JS served as `text/javascript`. One
+  transient 404 on the JS bundle right after the upload cleared on retry
+  (edge propagation).
+- 2026-12-12: **All live URLs updated** to the workers.dev URL: index.html
+  (canonical/og/twitter ×4), README play link, READ-AGENT, WH-001,
+  WALKTHROUGH.zh (×2), decisions D24 (+D16 note), PROJEKT-READ invariants 4+5
+  (deploy = `npm run build` + `npx wrangler deploy`).
+- Leftovers: the (not-serving) Pages project `faltwerk` + its deployments
+  still exist in the account — deletable in the dashboard; /tmp/opencode
+  helper scripts are one-shot, not project artifacts.

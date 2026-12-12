@@ -7,7 +7,7 @@ Project context + session conventions for **Faltwerk** (contract: `.agent.json`,
 
 **Faltwerk** — a little paper sailboat on an endless paper sea. A fork of
 `xikhar/papertrails` (MIT): same pop-up paper world, art, engine, sounds; new boat, new sea.
-Live: https://faltwerk-8p5.pages.dev/ (Cloudflare Pages project "faltwerk"; **no GitHub Pages — D24**) · Original game still at `?walk=1`.
+Live: https://faltwerk.onlinedemo44.workers.dev/ (Cloudflare Worker "faltwerk" with static assets; **no GitHub Pages — D24**) · Original game still at `?walk=1`.
 
 **Start here, in order:**
 

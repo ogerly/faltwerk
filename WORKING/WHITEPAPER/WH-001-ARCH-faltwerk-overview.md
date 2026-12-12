@@ -14,7 +14,7 @@ him. Faltwerk keeps the pop-up paper world, art, engine and sounds, and replaces
 1. the **walking traveller** → a paper sailboat (`src/player/boat.js`, `sailing.js`, `helm.js`),
 2. the **WFC land generator** → an island/sea generator (`src/world/seagen.js`).
 
-Live: **https://faltwerk-8p5.pages.dev/** (Cloudflare Pages project `faltwerk`; only the built site is uploaded — **no GitHub Pages, D24**).
+Live: **https://faltwerk.onlinedemo44.workers.dev/** (Cloudflare Worker `faltwerk` with static assets — only the built site is deployed — **no GitHub Pages, D24**).
 The original walking game is still in: `?walk=1`.
 
 ## Tech stack
