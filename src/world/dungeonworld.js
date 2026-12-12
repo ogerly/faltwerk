@@ -95,9 +95,10 @@ export function createDungeonWorld({ scene, gen, quality = 'high' } = {}) {
     makeClass('wall', cardMat);
     makeClass('prop', cardMat);
     makeClass('glow', glowMat);
-    // the dungeon rig: a dim purple ambient (the reference's unlit dark) + three torch point lights
-    // (intensity / decay scaled like the surface lantern, CONFIG.render.lantern)
-    amb = new THREE.HemisphereLight('#6f68a0', '#14101e', 0.5);
+    // the dungeon rig: a purple ambient (CONFIG.dungeon, tuned with the owner) + three torch point
+    // lights (intensity / decay scaled like the surface lantern, CONFIG.render.lantern). The
+    // traveller's HAND-LANTERN also stays on below (main.js) — his own pool of light.
+    amb = new THREE.HemisphereLight(C.ambientSky, C.ambientGround, C.ambientIntensity);
     group.add(amb);
     for (let i = 0; i < 3; i++) {
       const L = new THREE.PointLight('#ffb25a', 0, 9, 0.9);
@@ -207,7 +208,7 @@ export function createDungeonWorld({ scene, gen, quality = 'high' } = {}) {
         L.position.set(lp.x, lp.y, lp.z);
         L.color.set(spec.color);
         L.distance = spec.radius * 1.7 + 3;
-        L.userData.base = 2.4 * spec.intensity;
+        L.userData.base = C.torchLight * spec.intensity;
         L.userData.flickHz = spec.flickerHz;
         L.userData.phase = ((lp.x * 7 + lp.z * 13) * 0.7) % 6.28;
         L.userData.on = true;

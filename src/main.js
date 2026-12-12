@@ -258,8 +258,13 @@ async function boot() {
     if (dungeonLook) {
       surfBg = scene.background;
       scene.background = DUN_BG;
-      scene.fog = new THREE.Fog(0x14101c, 16, 34); // the pop at the reveal radius stays hidden in the dark
-      lights.key.visible = false; lights.fill.visible = false; lights.lantern.visible = false; lights.hemi.visible = false;
+      const F = CONFIG.dungeon;
+      scene.fog = new THREE.Fog(new THREE.Color(F.fogColor).getHex(), F.fogNear, F.fogFar); // the pop at the reveal radius stays hidden
+      // the DAYLIGHT rig goes out below — but the traveller's HAND-LANTERN STAYS ON: his own pool of light
+      // (owner 2026-12-12: "seine lampe die er in der hand hat an"). lights.update() keeps it on him every
+      // frame; the per-frame boost (see the update loop) makes it a proper dungeon light.
+      lights.key.visible = false; lights.fill.visible = false; lights.hemi.visible = false;
+      lights.lantern.visible = true;
       dungeon.group.visible = true;
       if (dunAnimals) dunAnimals.group.visible = true;
     } else {
@@ -365,6 +370,12 @@ async function boot() {
     views.update(dt);
     follow.update(dt, traveller);
     lights.update(dt, traveller, follow.camera);
+    // faltwerk (WP DUN): below, the hand-lantern is his light source (owner 2026-12-12) — a proper
+    // warm pool around him. lights.update() just reset it to the surface values, so we re-boost it here.
+    if (realm === 'dungeon') {
+      lights.lantern.intensity = CONFIG.dungeon.lanternIntensity;
+      lights.lantern.distance = CONFIG.dungeon.lanternDistance;
+    }
     materials.update(dt);
   }
 

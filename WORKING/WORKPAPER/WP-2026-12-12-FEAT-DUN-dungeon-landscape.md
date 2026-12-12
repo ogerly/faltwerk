@@ -112,6 +112,10 @@ owner-provided example material in `WORKING/TOOLS/dungeon/`:
   (flicker = atlas `flickerHz` ± hash phase) + the additive glow billboards
   (radius per atlas `lights.radius`); no shadow maps (the cards carry baked
   paper shadows).
+- **The traveller's hand-lantern stays ON in the dungeon** (owner, iteration 1):
+  the surface lantern PointLight is kept visible below and re-boosted per frame
+  (`CONFIG.dungeon.lanternIntensity/Distance`) — the walker's own pool of light
+  around him. All look values live in `CONFIG.dungeon` for owner tuning.
 - `src/life/dungeonanimals.js`: the 6 species (skeleton, rat, mouse, bat,
   snake, spider) with the atlas poses (walk/idle/fly/coil), 1 InstancedMesh +
   depth material (animals.js idiom, 2 draw calls); spawns = pure function of
@@ -252,3 +256,37 @@ the fade); D24 hosting untouched (deploy = build + wrangler).
   cave on the island, descent, dungeon look vs the reference render, creatures
   alive, ascent via the banner. P4 (docs D25/WH-001/README/WALKTHROUGH.zh/LTM/
   diary + deploy) follows after the owner's sign-off.
+- 2026-12-12 (owner, first preview check @ local preview):
+  > *"für den anfang ganz ok. aber es läuft noch nicht wirklich was rum. und so
+  > ist es auch sehr dunkel. sinn macht es das er seine lampe die er in der hand
+  > hat an hat und um ihn etwas licht wirft. bitte was workpaper dahingegengend
+  > erweitern. ansonsten erstmal ok. es gibt weiteres."*
+  → three concrete asks + "more feedback to come" (workpaper stays open):
+  1. **More life in the rooms** — creatures should actually be seen moving.
+  2. **Less dark** — the dungeon is too dark overall.
+  3. **The traveller's hand-lantern stays ON in the dungeon** and throws a
+     pool of light around him (his own light source below).
+- 2026-12-12 (iteration 1, addressing the three asks — all in `CONFIG.dungeon`
+  so the owner can re-tune without code):
+  - **Hand-lantern (ask 3):** `applyLook(dungeon=true)` now keeps
+    `lights.lantern.visible = true` (previously hidden) — `lights.update()`
+    already keeps it glued to the walker's lantern prop every frame. Per-frame
+    boost AFTER `lights.update` (which re-applies the surface values):
+    `lanternIntensity: 2.2` (surface 1.1), `lanternDistance: 9` (surface 6.5),
+    warm `#ffc45a` — a proper pool around him. The surface lantern rig is
+    UNTOUCHED (same light object, values re-boosted only while realm=dungeon).
+  - **Less dark (ask 2):** ambient `HemisphereLight` now from CONFIG
+    (`ambientSky '#8d85bd' / ambientGround '#1a1526' / ambientIntensity 0.85`,
+    was `#6f68a0/#14101e/0.5`); fog from CONFIG (`'#181325', 18..40`, was
+    `0x14101c, 16..34`); torch/lamp PointLight base `torchLight: 3.0`
+    (× atlas intensity, was 2.4) → the warm pools read stronger.
+  - **More life (ask 1):** `spawnChance 0.10 → 0.14` (more creatures in the
+    window); `SCALE 1.5 → 2.2` (world size = px/unit*SCALE — the little lives
+    now read clearly against 2u tiles, closer to the reference render);
+    livelier gait — faster walks (rat 1.5, mouse 1.05, snake 0.7, spider 0.9,
+    skeleton 0.8), quicker re-departures (idle 0.5–1.7 s, was 0.8–3.0 s),
+    longer strides (up to 4 u, was 3 u), bats circle faster and wider
+    (r 1.6, 0.55 rad/s) at a higher lift.
+  - Gates after iteration: build green, test-dungeon 13/13, test-sailing 10/10,
+    preview serves the new bundle. **Owner re-check pending (more feedback
+    coming per the owner).**

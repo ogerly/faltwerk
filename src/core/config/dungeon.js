@@ -38,8 +38,21 @@ export const dungeon = {
   torchLit: 0.75,
   lampLit: 0.80,
 
+  // ---- look (tuned with the owner, 2026-12-12 first preview check) --------------------------------
+  // "sehr dunkel" + "seine lampe die er in der hand hat an" -> brighter ambient, and the traveller's
+  // hand-lantern stays ON below as his light source, a bit stronger than on the surface.
+  ambientSky: '#8d85bd',
+  ambientGround: '#1a1526',
+  ambientIntensity: 0.85,
+  fogColor: '#181325',
+  fogNear: 18,
+  fogFar: 40,
+  lanternIntensity: 2.2, // the hand-lantern in the dungeon (surface: CONFIG.render.lantern 1.1)
+  lanternDistance: 9, // the warm pool around him (surface: 6.5)
+  torchLight: 3.0, // torch/lamp PointLight base multiplier (x the atlas intensity)
+
   // ---- creatures on floor cells (owner: ambient, no combat) --------------------------------------
-  spawnChance: 0.10,
+  spawnChance: 0.14, // owner 2026-12-12: "es läuft noch nicht wirklich was rum" -> more life in the rooms
   species: [['rat', 0.25], ['mouse', 0.20], ['bat', 0.15], ['snake', 0.15], ['spider', 0.12], ['skeleton', 0.13]],
   /** Per-species pose pool (all exist in the dungeon atlas; the renderer animates them). */
   poses: {

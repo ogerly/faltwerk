@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { hash2f } from '../core/rng.js';
 
-const SCALE = 1.5; // the surface animals' scale (CONFIG.animals.scale)
+const SCALE = 2.2; // world size = px / unit * SCALE (owner 2026-12-12: the little lives should read clearly)
 const LIFT = 0.006; // card lift above the floor
 const N = 24; // slots
 const WINDOW = 6; // cells around the walker that may hold a creature
@@ -84,7 +84,8 @@ export function createDungeonAnimals({ scene, gen, tex, atlas } = {}) {
         };
       }
       o.air = AIR.has(id);
-      o.speed = id === 'rat' ? 1.1 : id === 'mouse' ? 0.8 : id === 'snake' ? 0.45 : id === 'spider' ? 0.6 : 0.55;
+      // owner 2026-12-12: "es läuft noch nicht wirklich was rum" -> a livelier gait
+      o.speed = id === 'rat' ? 1.5 : id === 'mouse' ? 1.05 : id === 'snake' ? 0.7 : id === 'spider' ? 0.9 : 0.8;
     }
   }
 
@@ -116,7 +117,7 @@ export function createDungeonAnimals({ scene, gen, tex, atlas } = {}) {
     sl.st = 'idle';
     // a ground creature that rolled the 'hang' pose (spider) reads upside down on the floor — idle instead
     sl.pose = (spawn.pose === 'hang' && !art.air) ? (art.poses.idle || art.poses.coil || art.poses[spawn.pose]) : art.poses[spawn.pose];
-    sl.t = 0; sl.wait = 0.4 + hash2f(cellX, cellZ, 53) * 1.6;
+    sl.t = 0; sl.wait = 0.2 + hash2f(cellX, cellZ, 53) * 0.8; // start moving quickly (owner: more life)
     sl.dist = 0;
     sl.dx = 0; sl.dz = 1;
     sl.face = 1; sl.faceK = 1; sl.s = 0; sl.lift = 0;
@@ -170,11 +171,11 @@ export function createDungeonAnimals({ scene, gen, tex, atlas } = {}) {
       sl.s = Math.min(1, sl.s + dt * 2.5); // paper pop
       sl.t += dt;
       if (art.air) {
-        // bat: hover in a slow circle, wings alternating
-        sl.x = sl.hx + Math.cos(t * 0.35 + sl.ph) * 1.1;
-        sl.z = sl.hz + Math.sin(t * 0.35 + sl.ph) * 1.1;
-        sl.pose = art.poses[(t * 2.4 + sl.ph) % 2 < 1 ? 'fly_a' : 'fly_b'] || art.poses.fly_a;
-        sl.lift = 0.55 + Math.sin(t * 1.6 + sl.ph) * 0.12;
+        // bat: hover in a lively circle, wings alternating (owner: more movement)
+        sl.x = sl.hx + Math.cos(t * 0.55 + sl.ph) * 1.6;
+        sl.z = sl.hz + Math.sin(t * 0.55 + sl.ph) * 1.6;
+        sl.pose = art.poses[(t * 3.2 + sl.ph) % 2 < 1 ? 'fly_a' : 'fly_b'] || art.poses.fly_a;
+        sl.lift = 0.7 + Math.sin(t * 2.2 + sl.ph) * 0.15;
         continue;
       }
       if (sl.st === 'idle') {
@@ -188,10 +189,10 @@ export function createDungeonAnimals({ scene, gen, tex, atlas } = {}) {
           const nz = sl.z + sl.dz * 0.6;
           if (gen.isFloor(Math.round(nx / TILE), Math.round(nz / TILE))) {
             sl.st = 'walk';
-            sl.wait = 1.2 + hash2f(sl.i, Math.floor(t), 61) * 1.5;
+            sl.wait = 1.5 + hash2f(sl.i, Math.floor(t), 61) * 1.5; // a good stride before pausing
             sl.pose = art.poses.walk_a || art.poses.slither_a || art.poses[Object.keys(art.poses)[0]];
           } else {
-            sl.wait = 0.8;
+            sl.wait = 0.5; // retry a direction quickly
           }
         }
       } else { // walk
@@ -205,10 +206,10 @@ export function createDungeonAnimals({ scene, gen, tex, atlas } = {}) {
         sl.pose = ((t * 3) % 2 < 1 && walkA) ? walkA : (walkB || walkA);
         const nx = Math.round(sl.x / TILE);
         const nz = Math.round(sl.z / TILE);
-        if (sl.wait <= 0 || sl.dist > 3 || !gen.isFloor(nx, nz)) {
+        if (sl.wait <= 0 || sl.dist > 4 || !gen.isFloor(nx, nz)) {
           if (!gen.isFloor(nx, nz)) { sl.x -= sl.dx * sp * dt; sl.z -= sl.dz * sp * dt; } // step back
           sl.st = 'idle';
-          sl.wait = 0.8 + hash2f(sl.i, Math.floor(t), 62) * 2.2;
+          sl.wait = 0.5 + hash2f(sl.i, Math.floor(t), 62) * 1.2; // short pause, then off again
           sl.pose = art.poses.idle || art.poses.coil || sl.pose;
         }
       }
