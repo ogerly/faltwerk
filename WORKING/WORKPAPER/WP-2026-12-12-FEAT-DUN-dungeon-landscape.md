@@ -170,3 +170,16 @@ the fade); D24 hosting untouched (deploy = build + wrangler).
   a second procedural realm (infinite, chunk-contract generator, instanced paper
   cards, cave mouth on the island) instead of a `?dungeon=1` static-map mode.
   Architecture table + revised phases P0–P4 recorded.
+- 2026-12-12 (P0): generator moved to its documented home `scripts/gen-dungeon-sheet.py`
+  (its `ROOT = dirname(__file__)/..` + header both assume `scripts/`). Ran it
+  (PIL 12.2.0 / numpy 2.5.0): `public/textures/art/dungeon.{png,json}` (sheet
+  2048×576, 7 floors, 10 walls, 7 props, 6 animals), `public/maps/dungeon_demo.json`,
+  preview `docs/shots/2026-12-12-dungeon-preview.png`. **Gate note:** dungeon.json +
+  dungeon_demo.json are BYTE-IDENTICAL to the owner's vendored copies; the
+  REGENERATED PNG differs from the owner's in 1927 px, all in the side-wall moss
+  drips (cols 1289–1474; 0.16% of the sheet) — their PNG was evidently made by an
+  earlier draft of the script (all UV rects identical either way). **Decision:** the
+  OWNER'S VENDED PNG is the canonical asset (copied into `public/textures/art/`) so
+  the game matches the approved reference look exactly; the script stays in
+  `scripts/` as the generator (I3) and can be re-run for new variants.
+- 2026-12-12 (P0 done): all atlas rects verified inside the sheet; P0 gate green.
