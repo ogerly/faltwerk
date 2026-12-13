@@ -227,6 +227,13 @@ ok('cave field: caves are RARE and the mine is a RARE variant (~10-20 %)', () =>
   assert.ok(f >= 0.06 && f <= 0.3, `mine share ${f.toFixed(3)} sits in the rare 10-20 % band (±margin)`);
 });
 
+ok('cave field: the bands RISE with the mass (owner 2026-12-13, 2nd round: big islands = prime cave country)', () => {
+  const C = CONFIG.caves;
+  assert.ok(C.chanceSmall > 0 && C.chanceLarge < 1, 'band chances in (0,1)');
+  assert.ok(C.chanceSmall <= C.chanceMedium, `small ${C.chanceSmall} <= medium ${C.chanceMedium}`);
+  assert.ok(C.chanceMedium <= C.chanceLarge, `medium ${C.chanceMedium} <= large ${C.chanceLarge}`);
+});
+
 ok('cave field: each cave has a distinct dungeon seed + valid variant / size step', () => {
   let found = 0;
   for (const seed of [0, 7, 999, 424242]) {

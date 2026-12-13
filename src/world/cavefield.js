@@ -1,8 +1,9 @@
 // faltwerk (WP-2026-12-13-ARCH-WORLD, P0): the cave FIELD — where caves are, how many, and each one's
 // variant / entrance size / per-cave dungeon seed.
 //
-// A cave is a property of a WHOLE land mass (island): each mass rolls ONE cave, the probability falling
-// as the mass grows (owner 2026-12-13: "5-10 % pro landmasse/insel … bei größer landmasse unter 5 %").
+// A cave is a property of a WHOLE land mass (island): each mass rolls ONE cave, the probability RISING
+// with the mass (owner 2026-12-13, 2nd round: "die prozentzahl etwas höher setzen, auf grossen inseln
+// sollte die prozentzahl höher sein" — superseding the first round's falling bands 10/7/4).
 // Each cave then rolls its own entrance SIZE (a step, C1) and its own DUNGEON seed (C2, a distinct
 // dungeon below). Deterministic: everything derives from (seed, land mass) — order-independent, so the
 // world is identical whatever order cells are visited in (the streaming invariant).
@@ -28,7 +29,7 @@ export function createCaveField({ seed, isLandCell }) {
   const cellToMass = new Map(); // cellKey    -> minCellKey
   const CACHE_LIMIT = 200000;   // derived + cheap to rebuild: bound the memory, recompute on overflow
 
-  /** The owner's band model: the bigger the mass, the rarer the cave. */
+  /** The owner's band model (2nd round, 2026-12-13): the bigger the mass, the HIGHER the chance. */
   function chanceForSize(size) {
     if (size <= C.smallMaxCells) return C.chanceSmall;
     if (size <= C.mediumMaxCells) return C.chanceMedium;
