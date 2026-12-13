@@ -8,7 +8,8 @@
 import { CONFIG, TILE_SIZE } from '../core/config.js';
 import { MODELS, DIRS, DIR_OFFSET, rotateSockets } from '../core/models.js';
 import { biomeAt } from '../core/biomes.js';
-import { findCaveCell, pickCaveVariant, caveModel, CAVE_VARIANTS } from './cave.js'; // faltwerk (WP DUN): the cave entrance on the island
+import { caveModel, caveModelIds } from './cave.js'; // faltwerk: the cave entrance tile(s)
+import { createCaveField } from './cavefield.js'; // faltwerk (WP-2026-12-13): the cave FIELD (per land mass)
 
 export const SEA_MODEL = 'sea';
 
@@ -89,21 +90,23 @@ export function createSeaGen({ seed = CONFIG.DEFAULT_SEED } = {}) {
     return v;
   }
 
-  // faltwerk (WP DUN): the cave entrance — one deterministic land spot near the first island,
-  // one deterministic variant (stone / mine) per world seed
-  const caveCell = findCaveCell({ isLandCell, islandX: fiX, islandZ: fiZ });
-  const caveVariant = pickCaveVariant(seed);
-  const isCaveCell = (x, z) => x === caveCell[0] && z === caveCell[1];
+  // faltwerk (WP-2026-12-13-ARCH-WORLD): the cave FIELD — a cave is a property of each land mass (island),
+  // rolled once per mass (rare: ~10 % small, <5 % large), each with its own variant / size step / dungeon.
+  const CAVE = CONFIG.caves;
+  const CAVE_IDS = caveModelIds();
+  const caveField = createCaveField({ seed, isLandCell });
 
-  // faltwerk (WP DUN, owner 2026-12-12): the entrance sits in a NATURAL setting — scattered rocks /
-  // stones / forest around it (not a wall of blockers; meadow keeps its share so the approach stays open)
-  const DUN = CONFIG.dungeon;
+  // the entrance sits in a NATURAL setting — scattered rocks / stones / forest around it (not a wall of
+  // blockers; meadow keeps its share so the approach stays open). Keyed off the mass's cave cell (per mass).
   const DRESS = new Set(['rocks', 'hills', 'forest', 'grove']);
   const nearCave = (cx, cz) => {
-    const dx = cx - caveCell[0]; const dz = cz - caveCell[1];
+    const info = caveField.massAt(cx, cz);
+    if (!info.cave) return false;
+    const [ccx, ccz] = info.cave.cell;
+    const dx = cx - ccx; const dz = cz - ccz;
     const d = Math.max(Math.abs(dx), Math.abs(dz));
-    if (d < 1 || d > DUN.caveDressRadius) return false;
-    if (dz > 0 && Math.abs(dx) <= 1) return false; // the southern approach corridor stays open (the walker walks INTO the dark)
+    if (d < 1 || d > CAVE.dressRadius) return false;
+    if (dz > 0 && Math.abs(dx) <= 1) return false; // the southern approach corridor stays open (walk INTO the dark)
     return true;
   };
 
@@ -116,7 +119,7 @@ export function createSeaGen({ seed = CONFIG.DEFAULT_SEED } = {}) {
     pool = [];
     for (const id of Object.keys(MODELS)) {
       const m = MODELS[id];
-      if (id === SEA_MODEL || CAVE_VARIANTS.some((v) => caveModel(v) === id) || exclude.has(id) || !m.sockets) continue;
+      if (id === SEA_MODEL || CAVE_IDS.includes(id) || exclude.has(id) || !m.sockets) continue;
       const kinds = DIRS.map((d) => m.sockets[d]);
       if (kinds.includes('river')) continue;
       const paths = kinds.filter((k) => k === 'path').length;
@@ -135,7 +138,7 @@ export function createSeaGen({ seed = CONFIG.DEFAULT_SEED } = {}) {
     const shore = [];
     for (const d of ['s', 'e', 'w', 'n']) { const o = DIR_OFFSET[d]; if (!isLandCell(cx + o[0], cz + o[1])) shore.push(d); }
     const pool = poolFor(biome);
-    const dress = nearCave(cx, cz) ? DUN.caveDressBoost : 1; // natural setting around the entrance (owner)
+    const dress = nearCave(cx, cz) ? CAVE.dressBoost : 1; // natural setting around the entrance (owner)
     const wOf = (t) => t.w * (DRESS.has(t.id) ? dress : 1);
     let total = 0;
     for (const t of pool) if (t.id !== avoid && (!t.single || shore.length)) total += wOf(t);
@@ -153,8 +156,9 @@ export function createSeaGen({ seed = CONFIG.DEFAULT_SEED } = {}) {
   const stats = { chunks: 0, cells: 0, land: 0, attempts: 0, restarts: 0, fallbackChunks: 0 };
   function make(x, z) {
     const biome = biomeAt(seed, x, z);
-    if (isCaveCell(x, z) && isLandCell(x, z)) {
-      const cm = caveModel(caveVariant); // the world's cave variant (deterministic per seed)
+    const cave = caveField.caveAt(x, z);
+    if (cave && isLandCell(x, z)) {
+      const cm = caveModel(cave.variant, cave.step); // this cave's variant + size step
       const m = MODELS[cm];
       return Object.freeze({ x, z, tileId: cm, model: cm, rot: 0, sockets: m.sockets, tags: m.tags, biome });
     }
@@ -208,8 +212,8 @@ export function createSeaGen({ seed = CONFIG.DEFAULT_SEED } = {}) {
     field,
     isSea,
     isLandCell,
-    /** faltwerk (WP DUN): the cave entrance cell [cx, cz] + the world's variant ('stone' | 'mine'). */
-    caveCell,
-    caveVariant,
+    /** faltwerk (WP-2026-12-13-ARCH-WORLD): the cave field — caveAt(cx,cz) is the cave at a cell (or null). */
+    caveField,
+    caveAt(cx, cz) { return caveField.caveAt(cx, cz); },
   };
 }

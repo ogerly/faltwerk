@@ -4,6 +4,40 @@ One entry per working session, newest first.
 
 ---
 
+## Session 7 — 2026-12-13: the cave field — rare caves per land mass, each with its own dungeon (D26)
+
+**Asked**
+- Tianyi: *"wir haben eine endlose welt. eine höhle macht dann keinen sinn. ich hatte schon mal erwähnt das höhlen durch einen zufallsmechanismus zu 10% auf der endlosen welt auftaucht. auch die gröss der höhle und was in der höhle ist soll automatisch zufällig sein."*
+- *"wir brauchen nicht nur inseln. wir brauchen auch dieses land … wir richten uns an dem hauptpaper … papertrails"* — check that land / sea / caves / dungeons fit together in ONE world.
+- *"und die configs sollten zusammen liegen."*
+- His decisions after the review (WP-2026-12-13-ARCH-WORLD): **A3** (the sea world stays the world, the land gets **more massive** — A1/A2 off the table) + **B** (caves a property of the **whole land mass**, rare: small ≈10 %, medium ≈7 %, **large <5 %**) + **C** (*"ausprobieren, muss ich mir live ansehen"*: random entrance size + a **distinct dungeon per cave**) + **D** (*"eine config in unserem spiel. sinnvoll zusammenführen"*) + *"alles sauber dokumentieren zwischendurch"*.
+
+**Did**
+- **P0 the cave field (`src/world/cavefield.js`, new):** a deterministic map `(seed) → caves`. A **land mass** = connected component of `isLandCell` (bounded flood fill, cap `maxMassCells 20000`, per-mass cache; canonical key = lexicographically-minimal cell → **order-independent** — the streaming invariant). One roll per mass via size bands (`chanceSmall 0.10` / ≤200 cells, `chanceMedium 0.07` / ≤2000, `chanceLarge 0.04`); each cave rolls its **entrance cell** (interior near the mass centre), its **variant** (stone common / mine rare, `mineChance 0.15`), its **size step** (0/1/2), and its **own dungeon seed** `dunSeed`.
+- **Cave tiles (`src/world/cave.js`, rewritten):** every `(variant, step)` combo is a sea-pattern tile — model id `cave_<variant>_<step>` (2 × 3 = **6 tiles**), `caveModel(variant, step)`, `caveModelIds()`, `registerCaveModel(assets, art)` registers ALL combos (MODELS + prototypes). `findCaveCell`/`pickCaveVariant` (the single-cave era) are **removed**.
+- **Placement (`src/world/seagen.js`):** the single `caveCell`/`caveVariant` are replaced by the field — `make(x,z)` asks `caveField.caveAt(x,z)`; the dress ring now keys off the **mass's** cave cell; the 6 cave ids are excluded from the sea tile pool; `caveAt`/`caveField` exposed.
+- **Per-cave dungeon (C2):** `dungeonworld.js` + `dungeonanimals.js` gained **`setGen(g)`** (swap the realm's generator, reset the streaming window / release all spawns); `main.js`: the trigger finds the **nearest cave** to the walker (cell + 8 neighbours) — **every cave in the world is a door**; `enterDungeon(cave)` binds `createDungeonGen({seed: cave.dunSeed})` + `setGen` on realm + animals, `leaveDungeon()` returns to **that cave's** cell (`currentCave`).
+- **Config (D):** new **`CONFIG.caves`** (`src/core/config/caves.js`) — where caves are + the surface entrance (bands, mass cap, `variant`, `mineChance`, `pxUnit`, `scaleSteps`, `dressRadius`, `dressBoost`); the cave knobs leave `CONFIG.dungeon` (below-realm + trigger radii only).
+- **A3 land (`config/sea.js`):** `threshold 0.6→0.55`, `islandScale 15→17` — **massier land** (tunable; the owner judges the balance live).
+- **Bug found + fixed:** `hash2(x, y, seed)` takes 3 args — the 4th (salt) was silently dropped, so variant/step/dunSeed shared one hash (mine share measured **36 %** instead of ~15 %); salted by XOR into the seed slot → independent rolls, mine back in the 10–20 % band (the test caught it).
+
+**Changed**
+- New: `src/world/cavefield.js`, `src/core/config/caves.js`, `WORKING/WORKPAPER/WP-2026-12-13-ARCH-WORLD-unified-worldgen-review.md`.
+- Edited: `src/world/{cave,seagen,dungeonworld}.js`, `src/life/dungeonanimals.js`, `src/main.js`, `src/core/config/{dungeon,sea}.js`, `src/core/config.js`, `scripts/test-dungeon.mjs`, `decisions.md` (D26), `WORKING/WHITEPAPER/WH-005` (cave field + per-cave dungeon), `WORKING/MEMORY/ltm-index.md` (24), `WORKING/DIARY/2026-12.md`.
+- Untracked (owner call, untouched): `package-lock.json` diff, `docs/boot-candidates/` (33 MB), `edit-test*.json`, `WORKING/TOOLS/{dungeon,papertrails,papercraft}/`.
+
+**Stuck or waiting**
+- **Owner live review** (the "C ausprobieren" gate): rarity of the cave field, the entrance size steps, the per-cave dungeons, and the A3 land-mass balance — all tunable in `CONFIG.caves` / `CONFIG.sea.world` without code.
+- The dungeon-map workpaper's **multi-cave legend** (visited-caves list + cave markers on the surface chart) — unblocked by the cave field, sequenced next.
+- (unchanged: I16 sea sound, I22 first-visit shader hitch, I14 touch.)
+
+**Next** (suggested, in order)
+1. Owner live review → tune `CONFIG.caves` (bands, size steps, mine chance) + `sea.world` (threshold/scale) to taste — no code needed.
+2. Dungeon-map workpaper: the multi-cave legend (visited caves + cave markers) — now unblocked.
+3. I16 / I22 / I14 — as before.
+
+---
+
 ## Session 6 — 2026-12-12/13: the dungeon — a second endless realm (D25)
 
 **Asked**

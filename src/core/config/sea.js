@@ -68,11 +68,14 @@ export const sea = {
   },
 
   // ---- the sea world (src/world/seagen.js replaces the WFC; islands are upstream tiles) ----
+  // A3 (owner 2026-12-13): the world is SEA + LAND, and the land should read as MASSIVE (bigger
+  // islands / landmasses), not just small islands. These two knobs set the land/sea balance —
+  // lower the threshold / raise the scale for more, bigger land. Tune live to taste.
   world: {
-    islandScale: 15, // world units: feature size of the island noise (a tile is 2)
+    islandScale: 17, // world units: feature size of the island noise (a tile is 2); bigger = massier land
     // value-noise octaves [size factor, weight]; weights sum to 1 so the noise lives in 0..1
     octaves: [[1, 0.58], [0.43, 0.29], [0.16, 0.13]],
-    threshold: 0.6, // noise above this is land (raise = less land)
+    threshold: 0.55, // noise above this is land (raise = less land); A3 lowered from 0.6 for massier land
     startClear: 5, // radius (world units) of open water guaranteed around the start
     firstIsland: [6, -8, 4.4, 0.65], // x, z, radius, strength: one island just up-screen of the start
     landMin: 0.42, // a cell is an island TILE only if the field is above this everywhere in it (the rest is printed beach)

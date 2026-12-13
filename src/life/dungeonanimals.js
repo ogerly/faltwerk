@@ -18,7 +18,8 @@ const N = 24; // slots
 const WINDOW = 6; // cells around the walker that may hold a creature
 const TILE = 2;
 
-export function createDungeonAnimals({ scene, gen, tex, atlas } = {}) {
+export function createDungeonAnimals({ scene, gen: initialGen, tex, atlas } = {}) {
+  let gen = initialGen; // swappable per cave (WP-2026-12-13): the spawns come from the dungeon the walker entered
   const group = new THREE.Group();
   group.name = 'dungeon_animals';
   group.visible = false;
@@ -253,9 +254,17 @@ export function createDungeonAnimals({ scene, gen, tex, atlas } = {}) {
     rectAttr.needsUpdate = true;
   }
 
+  /** Bind a (different) dungeon generator — the walker entered a different cave (C2). */
+  function setGen(g) {
+    gen = g;
+    lastCx = null; lastCz = null;
+    for (const sl of slots) if (sl.live) release(sl); // the previous dungeon's spawns are gone
+  }
+
   return {
     group,
     mesh,
+    setGen,
     update,
     stats() {
       let live = 0;

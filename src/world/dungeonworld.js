@@ -20,8 +20,9 @@ const X_AXIS = new THREE.Vector3(1, 0, 0);
 const CAPS = { floor: 500, wall: 300, prop: 80, glow: 80 };
 const WALL_H = 3; // atlas wallHeightPx 192 / 128 * TILE
 
-export function createDungeonWorld({ scene, gen, quality = 'high' } = {}) {
+export function createDungeonWorld({ scene, gen: initialGen, quality = 'high' } = {}) {
   const C = CONFIG.dungeon;
+  let gen = initialGen; // swappable per cave (WP-2026-12-13): the realm streams whatever dungeon the walker entered
   const group = new THREE.Group();
   group.name = 'dungeon';
   group.visible = false;
@@ -265,9 +266,13 @@ export function createDungeonWorld({ scene, gen, quality = 'high' } = {}) {
     return best;
   }
 
+  /** Bind a (different) dungeon generator — used when the walker enters a different cave (C2). */
+  function setGen(g) { gen = g; lastCx = null; lastCz = null; } // reset the window so it rebuilds
+
   return {
     group,
     ready,
+    setGen,
     get loaded() { return built; },
     get atlas() { return atlas; },
     get tex() { return tex; },

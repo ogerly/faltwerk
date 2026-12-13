@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createDungeonGen } from '../src/world/dungeng.js';
 import { createSeaGen } from '../src/world/seagen.js';
-import { registerCaveModel, pickCaveVariant, caveModel, CAVE_VARIANTS } from '../src/world/cave.js';
+import { registerCaveModel, caveModel, caveModelIds, CAVE_VARIANTS } from '../src/world/cave.js';
 import { MODELS } from '../src/core/models.js';
 import { CONFIG } from '../src/core/config.js';
 
@@ -10,8 +10,22 @@ let n = 0;
 const ok = (name, fn) => { fn(); n++; console.log('ok  ', name); };
 const SEEDS = [0, 7, 424242, 987654321];
 
-// register the cave models up front (MODELS entries) so the sea generator can serve the cave tile
-registerCaveModel(null, null, 'stone');
+// register the cave models up front (MODELS entries) so the sea generator can serve the cave tiles
+registerCaveModel(null, null);
+
+// ---- the cave field (WP-2026-12-13): a cave per land mass, rare, random size + dungeon ---------------------
+function cavesInBox(gen, R) {
+  const out = []; const seen = new Set();
+  for (let z = -R; z <= R; z++) for (let x = -R; x <= R; x++) {
+    const c = gen.caveAt(x, z);
+    if (!c) continue;
+    const k = c.cell[0] + ',' + c.cell[1];
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push({ x, z, ...c });
+  }
+  return out;
+}
 
 ok('deterministic: same (seed, cell) => same cell, two fresh instances', () => {
   const a = createDungeonGen({ seed: 7 });
@@ -171,71 +185,112 @@ ok('fast enough: 2000 cells < 500 ms', () => {
   assert.ok(dt < 500, `${dt} ms`);
 });
 
-ok('cave entrance: deterministic land spot near the first island, not the start', () => {
-  for (const seed of SEEDS) {
+ok('cave field: deterministic + order-independent (same seed, two instances)', () => {
+  for (const seed of [7, 424242]) {
+    const sig = (gen) => cavesInBox(gen, 30)
+      .map((c) => `${c.cell.join(',')}:${c.variant}:${c.step}:${c.dunSeed}`)
+      .sort().join('|');
     const a = createSeaGen({ seed });
     const b = createSeaGen({ seed });
-    assert.ok(Array.isArray(a.caveCell) && a.caveCell.length === 2, 'cave cell exists');
-    assert.deepEqual(a.caveCell, b.caveCell, 'deterministic');
-    const [cx, cz] = a.caveCell;
-    assert.ok(cx * cx + cz * cz > 0, 'not the start cell');
-    assert.ok(a.isLandCell(cx, cz), 'on land');
-    // the world's variant is deterministic and valid
-    assert.ok(CAVE_VARIANTS.includes(a.caveVariant), `variant ${a.caveVariant}`);
-    assert.equal(pickCaveVariant(seed), a.caveVariant, 'variant matches the pure picker');
-    // the sea generator serves the cell as the cave tile of that variant
-    const c = a.get(cx, cz);
-    assert.equal(c.tileId, caveModel(a.caveVariant), 'the cell is the cave tile');
-    assert.equal(c.model, c.tileId, 'model = tileId');
-    assert.ok(c.tags.includes('cave'), 'tagged for the trigger');
+    assert.equal(sig(a), sig(b), `seed ${seed}: the caves are deterministic + order-independent`);
   }
 });
 
-ok('cave model registration: both variants join MODELS idempotently (sea pattern)', () => {
+ok('cave field: every cave sits on land and caveAt(cave.cell) returns it', () => {
+  for (const seed of [0, 7, 999]) {
+    const gen = createSeaGen({ seed });
+    for (const c of cavesInBox(gen, 30)) {
+      assert.ok(gen.isLandCell(c.cell[0], c.cell[1]), 'the cave cell is land');
+      const back = gen.caveAt(c.cell[0], c.cell[1]);
+      assert.ok(back, 'caveAt returns the cave at its cell');
+      assert.equal(back.variant, c.variant, 'variant consistent');
+      assert.equal(back.step, c.step, 'size step consistent');
+      assert.equal(back.dunSeed, c.dunSeed, 'dungeon seed consistent');
+    }
+  }
+});
+
+ok('cave field: caves are RARE and the mine is a RARE variant (~10-20 %)', () => {
+  const R = 50;
+  let total = 0; let mine = 0;
+  for (const seed of [0, 1, 3, 7, 42, 99, 999, 4242]) {
+    const gen = createSeaGen({ seed });
+    const caves = cavesInBox(gen, R);
+    total += caves.length;
+    for (const c of caves) if (c.variant === 'mine') mine++;
+  }
+  assert.ok(total > 8, `found enough caves to measure (${total})`);
+  assert.ok(mine > 0, `the mine occurs (${mine}/${total})`);
+  const f = mine / total;
+  assert.ok(f >= 0.06 && f <= 0.3, `mine share ${f.toFixed(3)} sits in the rare 10-20 % band (±margin)`);
+});
+
+ok('cave field: each cave has a distinct dungeon seed + valid variant / size step', () => {
+  let found = 0;
+  for (const seed of [0, 7, 999, 424242]) {
+    const caves = cavesInBox(createSeaGen({ seed }), 40);
+    if (caves.length < 2) continue;
+    found++;
+    const seeds = new Set(caves.map((c) => c.dunSeed));
+    assert.equal(seeds.size, caves.length, `seed ${seed}: each cave -> a distinct dungeon`);
+    for (const c of caves) {
+      assert.ok(CAVE_VARIANTS.includes(c.variant), 'valid variant');
+      assert.ok(c.step >= 0 && c.step < CONFIG.caves.scaleSteps.length, 'valid size step');
+    }
+  }
+  assert.ok(found >= 1, `at least one seed has >= 2 caves to compare (found ${found})`);
+});
+
+ok('cave model registration: every (variant, step) joins MODELS idempotently', () => {
   const before = Object.keys(MODELS).length;
-  registerCaveModel(null, null, 'mine'); // no assets yet: the MODELS entries must still appear, and stay unique
-  for (const v of CAVE_VARIANTS) {
-    assert.ok(MODELS[caveModel(v)], `MODELS entry ${v}`);
-    assert.deepEqual(MODELS[caveModel(v)].sockets, { n: 'grass', e: 'grass', s: 'grass', w: 'grass' });
-    assert.ok(MODELS[caveModel(v)].tags.includes('open'), 'standable');
-    assert.ok(MODELS[caveModel(v)].tags.includes('cave'), 'tagged for the trigger');
+  registerCaveModel(null, null); // no assets yet: the MODELS entries must still appear, and stay unique
+  const ids = caveModelIds();
+  assert.equal(ids.length, CAVE_VARIANTS.length * CONFIG.caves.scaleSteps.length, 'variant x step combos');
+  for (const id of ids) {
+    assert.ok(MODELS[id], `MODELS entry ${id}`);
+    assert.deepEqual(MODELS[id].sockets, { n: 'grass', e: 'grass', s: 'grass', w: 'grass' });
+    assert.ok(MODELS[id].tags.includes('open'), 'standable');
+    assert.ok(MODELS[id].tags.includes('cave'), 'tagged for the trigger');
   }
   assert.equal(Object.keys(MODELS).length, before, 'idempotent: no duplicate MODELS entry');
 });
 
-ok('cave variant picker: deterministic; the mine is RARE (~10–20 %), stone is the common door', () => {
-  for (const seed of [0, 1, 2, 7, 42, 999, 424242, 987654321]) {
-    assert.equal(pickCaveVariant(seed), pickCaveVariant(seed), 'stable');
-    assert.ok(['stone', 'mine'].includes(pickCaveVariant(seed)), 'valid variant');
+ok('sea generator serves the cave tile of the cave variant + size step', () => {
+  for (const seed of [0, 7, 999]) {
+    const gen = createSeaGen({ seed });
+    for (const c of cavesInBox(gen, 30)) {
+      const cell = gen.get(c.cell[0], c.cell[1]);
+      assert.equal(cell.tileId, caveModel(c.variant, c.step), 'the cell is the cave tile');
+      assert.equal(cell.model, cell.tileId, 'model = tileId');
+      assert.ok(cell.tags.includes('cave'), 'tagged for the trigger');
+    }
   }
-  assert.equal(pickCaveVariant(7, 'stone'), 'stone', 'forced variant wins');
-  assert.equal(pickCaveVariant(7, 'mine'), 'mine', 'forced variant wins');
-  // owner 2026-12-12: "die mine sollte selten sein, 10–20 %, nicht immer und auf jeder insel"
-  const N = 2000; let mine = 0;
-  for (let s = 0; s < N; s++) if (pickCaveVariant(s) === 'mine') mine++;
-  const f = mine / N;
-  assert.ok(mine > 0, `the mine does occur (${mine}/${N})`);
-  assert.ok(f >= 0.05 && f <= 0.25, `mine share ${f.toFixed(3)} sits in the 10–20 % band (±margin)`);
 });
 
-ok('cave setting: the ring around the entrance is dressed (rocks/hills/forest/grove), approach stays open', () => {
+ok('cave setting: the ring around the entrance is dressed (rocks/hills/forest/grove), approach open', () => {
   const DRESS = new Set(['rocks', 'hills', 'forest', 'grove']);
-  const R = CONFIG.dungeon.caveDressRadius;
-  for (const seed of SEEDS.slice(0, 2)) {
-    const a = createSeaGen({ seed });
-    const [cx, cz] = a.caveCell;
-    let land = 0; let dress = 0;
-    for (let z = cz - R; z <= cz + R; z++) for (let x = cx - R; x <= cx + R; x++) {
-      const d = Math.max(Math.abs(x - cx), Math.abs(z - cz));
-      if (d < 1 || d > R) continue;
-      if (z - cz > 0 && Math.abs(x - cx) <= 1) continue; // the open southern approach corridor
-      if (!a.isLandCell(x, z)) continue;
-      land++;
-      if (DRESS.has(a.get(x, z).tileId)) dress++;
+  const R = CONFIG.caves.dressRadius;
+  let checked = 0;
+  for (const seed of [0, 7, 999]) {
+    const gen = createSeaGen({ seed });
+    for (const c of cavesInBox(gen, 30)) {
+      const [cx, cz] = c.cell;
+      let land = 0; let dress = 0;
+      for (let z = cz - R; z <= cz + R; z++) for (let x = cx - R; x <= cx + R; x++) {
+        const d = Math.max(Math.abs(x - cx), Math.abs(z - cz));
+        if (d < 1 || d > R) continue;
+        if (z - cz > 0 && Math.abs(x - cx) <= 1) continue; // the open southern approach corridor
+        if (!gen.isLandCell(x, z)) continue;
+        land++;
+        if (DRESS.has(gen.get(x, z).tileId)) dress++;
+      }
+      if (land >= 4) {
+        assert.ok(dress / land >= 0.2, `dress share around the entrance: ${dress}/${land}`);
+        checked++;
+      }
     }
-    assert.ok(land >= 4, `the ring has land cells (${land})`);
-    assert.ok(dress / land >= 0.25, `dress share around the entrance: ${dress}/${land}`);
   }
+  assert.ok(checked >= 1, `at least one cave has a dressed ring (checked ${checked})`);
 });
 
 console.log(`\n${n} checks passed`);

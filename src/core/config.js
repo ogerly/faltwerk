@@ -11,7 +11,8 @@ import { life } from './config/life.js';
 import { game } from './config/game.js';
 import { animals } from './config/animals.js';
 import { sea } from './config/sea.js'; // faltwerk
-import { dungeon } from './config/dungeon.js'; // faltwerk (WP DUN)
+import { caves } from './config/caves.js'; // faltwerk (WP-2026-12-13-ARCH-WORLD): the cave field (surface)
+import { dungeon } from './config/dungeon.js'; // faltwerk (WP DUN): the realm below
 
 export const TILE_SIZE = shared.TILE_SIZE;
 export const REVEAL_RADIUS = shared.REVEAL_RADIUS;
@@ -40,6 +41,7 @@ export const CONFIG = {
   game,
   animals,
   sea,
+  caves,
   dungeon,
   QUALITY,
 };

@@ -11,7 +11,7 @@ import { createSeaGen, registerSeaModel } from './world/seagen.js'; // faltwerk
 import { createWorld } from './world/world.js';
 import { createDungeonGen } from './world/dungeng.js'; // faltwerk (WP DUN): the endless dungeon
 import { createDungeonWorld } from './world/dungeonworld.js'; // faltwerk (WP DUN): the dungeon realm
-import { registerCaveModel, loadCaveArt, pickCaveVariant } from './world/cave.js'; // faltwerk (WP DUN): the cave entrance on the island
+import { registerCaveModel, loadCaveArt } from './world/cave.js'; // faltwerk: the cave entrance tile(s)
 import { createDungeonAnimals } from './life/dungeonanimals.js'; // faltwerk (WP DUN): the ambient dungeon creatures
 import { createTraveller } from './player/traveller.js';
 import { createControls } from './player/controls.js';
@@ -64,26 +64,42 @@ async function boot() {
   bootUI('stage', 'world');
   materials.setTextures(assets.textures);
   const lights = createLights({ scene, quality });
-  // faltwerk (WP DUN): the dungeon realm — the endless world below the cave mouth. The cave tile is
-  // registered from the SAME dungeon sheet, so the sea generator can place it on the island.
+  // faltwerk (WP DUN + WP-2026-12-13-ARCH-WORLD): the dungeon realm — the endless world below each cave.
+  // The cave tiles (one per variant x size step) are registered so the sea generator's cave field can
+  // place them; each cave then binds its OWN dungeon generator on entry (C2, a distinct dungeon below).
   let realm = 'surface'; // 'surface' | 'dungeon'
   let gen = null;
   let dungeon = null;
   let dunAnimals = null;
-  let cavePos = null;
+  let currentCave = null; // the cave the walker is in (for the return to the surface)
   if (sailing) {
-    gen = createDungeonGen({ seed });
+    gen = createDungeonGen({ seed }); // a placeholder; enterDungeon() binds the cave's own generator
     dungeon = createDungeonWorld({ scene, gen, quality });
     await dungeon.ready; // the sheet is small (748 KB) and loads behind the loading page (D18)
     const caveArt = await loadCaveArt(); // the cave entrance art (deterministic generator output, I3)
-    registerCaveModel(assets, caveArt, pickCaveVariant(seed)); // the sea pattern: MODELS + the variant's prototype
-    dunAnimals = createDungeonAnimals({ scene, gen, tex: dungeon.tex, atlas: dungeon.atlas }); // ambient, no combat (owner)
+    registerCaveModel(assets, caveArt); // the sea pattern: MODELS + every (variant, step) prototype
+    dunAnimals = createDungeonAnimals({ scene, gen, tex: dungeon.tex, atlas: dungeon.atlas }); // ambient, no combat
   }
   // faltwerk: at sea the island generator stands in for the WFC (same API) and the 'sea' tile joins the models
   if (sailing) registerSeaModel(assets);
   const wfc = sailing ? createSeaGen({ seed }) : createWFC({ seed });
   const world = createWorld({ scene, assets, wfc, materials, quality });
-  if (sailing && wfc.caveCell) cavePos = { x: wfc.caveCell[0] * TILE_SIZE, z: wfc.caveCell[1] * TILE_SIZE };
+
+  /** The nearest cave entrance to (p.x, p.z) — the caves come from the sea generator's field (per land mass). */
+  function nearestCave(p) {
+    if (!wfc.caveAt) return null; // ?walk=1 has no caves
+    const cx = Math.round(p.x / TILE_SIZE);
+    const cz = Math.round(p.z / TILE_SIZE);
+    let best = null; let bd = Infinity;
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const cave = wfc.caveAt(cx + dx, cz + dz);
+      if (!cave) continue;
+      const wx = cave.cell[0] * TILE_SIZE; const wz = cave.cell[1] * TILE_SIZE;
+      const d = Math.hypot(p.x - wx, p.z - wz);
+      if (d < bd) { bd = d; best = cave; }
+    }
+    return best ? { cave: best, d: bd } : null;
+  }
 
   // faltwerk (D20): the boat and the walker coexist — L boards / disembarks when in reach.
   // ?walk=1 stays the legacy upstream game: the walker only, no boat, no L.
@@ -276,16 +292,21 @@ async function boot() {
       if (dunAnimals) dunAnimals.group.visible = false;
     }
   }
-  function enterDungeon() {
-    if (transitioning || realm !== 'surface' || !gen) return;
+  function enterDungeon(cave) {
+    if (transitioning || realm !== 'surface' || !cave) return;
     if (!dungeon.loaded) { flashHint('the cave is still dark — the page below did not load'); return; } // atlas failed: no void
+    currentCave = cave;
+    const g = createDungeonGen({ seed: cave.dunSeed }); // this cave's own dungeon (C2)
+    gen = g;
+    dungeon.setGen(g);
+    if (dunAnimals) dunAnimals.setGen(g); // the spawns follow the new dungeon
     transitioning = true;
     fade(1, () => {
       realm = 'dungeon';
       setSurfaceVisible(false);
       applyLook(true);
       realmWorld.target = dungeon; // FIRST: the walker's heightAt / clearance must read the dungeon
-      const s = gen.exitSpawn;
+      const s = g.exitSpawn;
       walker.teleport(s.x * TILE_SIZE, s.z * TILE_SIZE, 0, -1); // faces the banner (north)
       const p = walker.position;
       dungeon.update(0.0001, p, follow.camera); // fill the window FIRST ...
@@ -297,12 +318,14 @@ async function boot() {
     });
   }
   function leaveDungeon() {
-    if (transitioning || realm !== 'dungeon' || !cavePos) return;
+    if (transitioning || realm !== 'dungeon' || !currentCave) return;
+    const cave = currentCave;
     transitioning = true;
     fade(1, () => {
       realm = 'surface';
       realmWorld.target = world;
-      walker.teleport(cavePos.x, cavePos.z + 1.6, 0, 1); // outside the mouth, facing away
+      const wx = cave.cell[0] * TILE_SIZE; const wz = cave.cell[1] * TILE_SIZE;
+      walker.teleport(wx, wz + 1.6, 0, 1); // outside the mouth, facing away
       applyLook(false);
       setSurfaceVisible(true);
       follow.snap(traveller);
@@ -359,10 +382,10 @@ async function boot() {
     }
     // the cave mouth (surface) / the banner (dungeon) — on foot, never mid-transition
     if (gen && !transitioning && !game.modal()) {
-      if (realm === 'surface' && mode === 'walking' && cavePos) {
-        const d = Math.hypot(p.x - cavePos.x, p.z - cavePos.z);
-        if (d < CONFIG.dungeon.caveTriggerRadius) enterDungeon();
-        else if (d < CONFIG.dungeon.caveHintRadius && hint.innerHTML !== HINT_CAVE) hint.innerHTML = HINT_CAVE;
+      if (realm === 'surface' && mode === 'walking') {
+        const nc = nearestCave(p);
+        if (nc && nc.d < CONFIG.dungeon.caveTriggerRadius) enterDungeon(nc.cave);
+        else if (nc && nc.d < CONFIG.dungeon.caveHintRadius && hint.innerHTML !== HINT_CAVE) hint.innerHTML = HINT_CAVE;
       } else if (realm === 'dungeon') {
         const tr = gen.exitTrigger;
         if (Math.hypot(p.x - tr.x * TILE_SIZE, p.z - tr.z * TILE_SIZE) < CONFIG.dungeon.exitTriggerRadius) leaveDungeon();
