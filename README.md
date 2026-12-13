@@ -4,8 +4,15 @@
 
 A little paper sailboat on an endless paper sea — **an experiment, still in the making**: inspired by the work of [xikhar](https://github.com/xikhar) and built on [Papertrails](https://github.com/xikhar/papertrails) (MIT, by Shikhar), whose pop-up paper-book world, art, engine and sounds it keeps. We keep working on it — where things stand: [progress.md](progress.md). The original walking game is still here: add `?walk=1` to the URL.
 
-And the island hides a **cave** — walk in and find an endless paper dungeon below: torch light, roving creatures, and a way back out.
+**What it can do now:**
+- **Sail** an endless paper sea — W/S sail, A/D rudder, lighthouses to light up, keepsakes to collect.
+- **Walk** around the islands — L boards and leaves the boat, lamps to light, villages to explore.
+- **Find the cave** — the island hides a cave entrance (a stone arch, or rarely a mine shaft), and behind it: the way down.
 
+**What we're building right now:** the dungeon below the cave — endless, torch-lit, with roving creatures — is being built and added to the game; every round of feedback makes it better.
+
+![The cave on the island — the door into the dungeon](docs/shots/2026-12-13-cave-entrance.png)
+![The dungeon below — torch light, the banner wall, your lantern](docs/shots/2026-12-13-dungeon-room.png)
 ![Sailing past an island](docs/shots/2026-12-03-sailing-past-island.jpg)
 
 ```
@@ -25,7 +32,7 @@ W / S sail up / down · A / D rudder · Tab chart · N night · M music · V vie
 | [progress.md](progress.md) | One entry per working session: did / changed / why / stuck / next |
 | [decisions.md](decisions.md) | Every design decision with the options and why |
 | [issues.md](issues.md) | Every problem found, with status |
-| [architecture.md](architecture.md) | The current design: boat, sailing, island generator, sea shader |
+| [architecture.md](architecture.md) | The current design: boat, sailing, island generator, sea shader, cave + dungeon (D25) |
 | [docs/shots/](docs/shots/) | Screenshots per milestone |
 
 ---
