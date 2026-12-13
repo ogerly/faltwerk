@@ -417,6 +417,7 @@ async function boot() {
     post.render(dt);
     game.atlasmap.render(); // Drawn over the finished frame; no-op while closed.
     if (game.dungeonmap) game.dungeonmap.render(); // WP-2026-12-13: the dungeon page (no-op while closed)
+    if (game.inventory) game.inventory.render(); // WP-2026-12-13: I = Invantar (no-op while closed)
   }
 
   const loop = createLoop({ update, render });

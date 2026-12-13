@@ -12,6 +12,7 @@ import { createLanterns } from './lanterns.js';
 import { createAtlasMap } from './atlasmap.js';
 import { createLighthouses } from './lighthouses.js'; // faltwerk
 import { createDungeonMap } from './dungeonmap.js'; // faltwerk (WP-2026-12-13): the dungeon chart (E below)
+import { createInventory } from './inventory.js'; // faltwerk (WP-2026-12-13): I = Invantar
 
 export function createGame(deps) {
   const { seed, traveller, persist = true } = deps;
@@ -33,7 +34,10 @@ export function createGame(deps) {
   // The realm gate (getRealm) makes each page own its key in its realm; the cave id + the live
   // generator come from main.js (both are set per cave when the walker enters).
   game.dungeonmap = deps.dungeon ? createDungeonMap(ctx) : null;
-  const parts = [game.scraps, game.lanterns, game.lighthouses, game.atlasmap, game.dungeonmap].filter(Boolean);
+  // faltwerk (WP-2026-12-13): I = Invantar — "das, was wir eingesammelt haben" (owner), the collected stuff
+  // under one key. BOTH realms share the save, so the page is shared; the walk game stays upstream (Invariant 1).
+  game.inventory = deps.world && typeof deps.world.isSea === 'function' ? createInventory(ctx) : null;
+  const parts = [game.scraps, game.lanterns, game.lighthouses, game.atlasmap, game.dungeonmap, game.inventory].filter(Boolean);
   let lastCx = NaN;
   let lastCz = NaN;
   // the dungeon has its own "last cell" state: the surface chart and the dungeon chart are different
@@ -69,10 +73,11 @@ export function createGame(deps) {
       progress.exploreDungeon(caveId, cx, cz);
     }
     if (game.dungeonmap) game.dungeonmap.update(dt); // only the dungeon chart (surface features stay frozen below)
+    if (game.inventory) game.inventory.update(dt); // the inventory is shared by both realms
   };
   game.settle = () => { for (const part of parts) if (part.settle) part.settle(); };
-  /** True while a full-screen game view (the atlas map OR the dungeon map) is open: walking input is ignored. */
-  game.modal = () => !!(game.atlasmap && game.atlasmap.open) || !!(game.dungeonmap && game.dungeonmap.open);
+  /** True while a full-screen game view (a chart OR the inventory) is open: walking input is ignored. */
+  game.modal = () => !!(game.atlasmap && game.atlasmap.open) || !!(game.dungeonmap && game.dungeonmap.open) || !!(game.inventory && game.inventory.open);
   game.dispose = () => { for (const part of parts) part.dispose(); };
   return game;
 }

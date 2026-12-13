@@ -17,9 +17,10 @@ the owner's key list (2026-12-13)
 3. **The walk game (?walk=1) is upstream** (Invariant 1): it keeps its own keys — map on E + Tab,
    board on L. None of the sailing-world rebinds apply there.
 4. **L is free** in the sailing world (was board, now E); it only still means board in the walk game.
-5. **I = Invantar** (owner): everything collected lives under I — currently the legend of the chart
-   ("liegt momentan unter der karte"); the key + page are the next building block
-   (WP-2026-12-13-FEAT-UI-inventory-I-key, open).
+5. **I = Invantar** (owner): everything collected lives under I — the chart's legend
+   ("liegt momentan unter der karte") takes its own page: `src/game/inventory.js`, a paper page
+   like the charts, open with I in BOTH realms (the save is one above and below), the pages
+   replace each other (only one paper page at a time). Sailing world only (`?walk=1` upstream).
 
 ## The keys (sailing world)
 
@@ -30,7 +31,7 @@ the owner's key list (2026-12-13)
 | **Ctrl** (lone tap) | — | slow stroll (×0.6, upstream) |
 | **Tab** | **the chart** (the atlas) | **the chart** (the dungeon) |
 | **E** | **benutzen** → board / leave (L's old job) | reserved (benutzen — nothing yet) |
-| **I** | Invantar (planned — WP open, not active yet) | Invantar (planned) |
+| **I** | **the inventory** (the gathered: keepsakes, lamps, lighthouses, caves visited) | the inventory (the save is shared) |
 | **N** | day / night | toggles the SURFACE day/night (applies when back above; the dungeon stays lantern-lit) |
 | **M** | music on / off | music on / off |
 | **V** | next view | next view |
@@ -38,8 +39,10 @@ the owner's key list (2026-12-13)
 | **L** | free (upstream: board) | free |
 
 While a chart is open (both pages): **WASD / arrows / drag** pan, **wheel / + / −** zoom,
-**Esc / Tab / a plain click** closes. Walking input is paused (`game.modal()` gates the walker
-and the cave/exit triggers).
+**Esc / Tab / a plain click** closes. The inventory page (I): **Esc / I** close.
+Only ONE paper page at a time — the pages replace each other (I closes an open chart, Tab
+closes an open inventory). Walking input is paused while any page is open (`game.modal()`
+gates the walker and the cave/exit triggers).
 
 ## The keys (walk game, `?walk=1` — upstream, unchanged)
 

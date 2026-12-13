@@ -56,7 +56,9 @@ const hash = (x, z, k) => {
 };
 
 // ---- procedural icons (used when game_icons has no cell of that name) --------------------------------------------
-function scrapShape(ctx, kind, s) {
+/** The keepsake glyphs (leaf / shell / snowflake / petal / feather / star) — ink + one wash each, centred at the
+ *  origin, fitted to a box of 2s. Exported so the inventory page (src/game/inventory.js) draws the SAME shapes. */
+export function scrapShape(ctx, kind, s) {
   ctx.lineWidth = Math.max(1, s * 0.09); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const fill = { leaf: '#b9603f', shell: '#e8d3ac', snowflake: '#fbf6ea', petal: '#c98374', feather: '#8a6a4c', star: '#dca848' }[kind] || '#d9a441';
   ctx.fillStyle = fill; ctx.strokeStyle = INK;
@@ -754,7 +756,11 @@ export function createAtlasMap(ctx) {
     if (e.code === 'Tab' || (e.code === 'KeyE' && mapKeysIncludeE)) {
       if (!active()) return; // the dungeon page owns the map below (realm gate)
       e.preventDefault();
-      if (!e.repeat) api.toggle();
+      if (!e.repeat) {
+        // only one paper page at a time: the chart replaces the inventory (and vice versa)
+        if (ctx.game && ctx.game.inventory && ctx.game.inventory.open) ctx.game.inventory.show(false);
+        api.toggle();
+      }
       return;
     }
     if (!want) return;

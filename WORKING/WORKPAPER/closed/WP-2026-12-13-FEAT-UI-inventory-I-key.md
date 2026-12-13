@@ -1,6 +1,6 @@
 # WP-2026-12-13-FEAT-UI-inventory-I-key
 
-status: open (the next building block — planned 2026-12-13, owner asked for the workpaper; NOT built yet)
+status: closed (2026-12-13, implemented + deployed; owner's live look at the page pending)
 BY: — / OpenCode / mantis:qwen/qwen3.8-27b / local
 TOPIC: FEAT / SUBTOPIC: UI
 date: 2026-12-13
@@ -60,16 +60,51 @@ Owner (Tianyi), 2026-12-13:
   verify it reads true after P1.
 - **P3 — docs:** WH-006 (I = active), README, hints; tests for the content contract; build; deploy.
 
-## Open question (owner)
+## Open question (owner) — RESOLVED 2026-12-13 (owner: "also I funktioniert noch nicht." = build it now)
 
-- **What exactly goes in?** (a) the four collected lists (keepsakes, lamps, lighthouses, caves),
-  (b) also things you've SEEN but not collected (unlit lighthouses in range?), (c) already the
-  future dungeon items (a "wood / stone" section that stays empty until there is something to chop)?
-- **Page or list?** a full paper page (like the charts) or a compact strip (like the legend, just
-  under the I key)?
+- **What goes in:** (a) — the four collected lists (keepsakes by kind + count, lamps lit,
+  lighthouses lit, caves visited with variant + position). No "seen but not collected", no
+  future dungeon items yet — the page is built from the `progress` API and the same four
+  sections join as the future items appear (LTM 14: wood / stone etc.).
+- **Page or list:** a **full paper page** like the charts (the idiom the owner's list of keys
+  already implies: "I Invantar" beside "Tab Karte").
+
+## Implementation (2026-12-13)
+
+- **P0 — content contract:** `inventoryContent(progress)` in `src/game/inventory.js` — pure,
+  testable: keepsakes by kind (via `summary().scraps`) + total; **lamps = lanterns minus
+  lighthouses** (the keys split, like the atlas legend: `lh:` prefix); the visited caves
+  (`eachCave`, variant + position, the dungeonmap's naming); cells explored; an `empty` flag
+  (the "nothing yet" line).
+- **P1 — the page:** new `src/game/inventory.js` — the SAME paper-page idiom as the charts
+  (I3): one screen quad after the post chain (the charts' slide-in vertex shader + the charts'
+  paper/night fragment shader, without the map window) + ONE canvas texture (cream cardstock
+  mottling/fibres/specks, the double neatline, the ink). Title "INVENTAR — what the world has
+  given"; sections **Keepsakes** (the six glyphs by kind + count + name — the SAME shapes as
+  the legend, now exported from `atlasmap.js`: `scrapShape` is the single source), **Lights**
+  (lamps + lighthouses side by side, the legend's two rows), **Caves visited** (arch + count +
+  each by name and place, the dungeonmap's list), the explored-cells footnote. Zeroes are
+  drawn DIM (the legend's 0.32 alpha — the page shows what there is to gather). Redraws only
+  on `game:collect` / `game:lantern` / `game:cave-visited` / `game:reset` / `resize`.
+- **P2 — input + modal:** **I opens / closes in BOTH realms** (the save is one above and
+  below); **Escape closes**; only one paper page at a time — **the pages replace each other**
+  (I closes an open chart, Tab closes an open inventory; `atlasmap.js` + `dungeonmap.js` got
+  the one-line `ctx.game.inventory.show(false)` before their `api.toggle()`). `game.modal()`
+  covers the page (walking input paused); created ONLY in the sailing world
+  (`deps.world.isSea` — `?walk=1` stays upstream, Invariant 1); `update()` runs in
+  `game.update` AND `game.updateDungeon` (shared by both realms); render hook in `main.js`
+  after the charts. Config: `CONFIG.game.inventory` (duration/lift/liftPitch/texture).
+- **P3 — docs + gates:** new test in `test-dungeon.mjs` (the content contract incl. the
+  lamp/lighthouse split + reset) → suite 25/25; test-sailing 10/10; build; WH-006 (I =
+  active); README (controls + "what it can do"); workpaper closed.
 
 ## Execution log
 
 - 2026-12-13: workpaper opened (owner's request, verbatim above); code verified (the four saved
-  lists, no upstream collection screen, I free in both worlds). NOT implemented — this is the
-  next building block after the owner's live review of the map + key rebind (Tab/E).
+  lists, no upstream collection screen, I free in both worlds).
+- 2026-12-13: owner: "also I funktioniert noch nicht." → the questions resolved (content = the
+  four collected lists; form = a full paper page like the charts) and **implemented** per
+  P0–P3 above. Gates: test-dungeon **25/25** (+ the content contract) + test-sailing **10/10**
+  + build green (`index-DA9YvupY.js`); **deployed** — live bundle verified (KeyI handler + the
+  page strings in it, `?walk=1` 200). WH-006 (I = active), README (Gather it + controls),
+  workpaper closed.

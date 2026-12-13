@@ -6,6 +6,7 @@ import { registerCaveModel, caveModel, caveModelIds, CAVE_VARIANTS } from '../sr
 import { MODELS } from '../src/core/models.js';
 import { CONFIG } from '../src/core/config.js';
 import { createProgress } from '../src/game/progress.js';
+import { inventoryContent } from '../src/game/inventory.js';
 import { bus } from '../src/core/events.js';
 
 let n = 0;
@@ -368,6 +369,35 @@ ok('progress: reset clears surface, dungeons AND the visited caves', () => {
   assert.equal(p.dungeonCellCount('9,9'), 0);
   assert.equal(p.caveCount(), 0);
   assert.ok(!p.caveVisited('9,9'));
+});
+
+// ---- the inventory (I = Invantar, WP-2026-12-13-FEAT-UI-inventory-I-key): the content contract ------------------
+ok('inventory: the content contract (keepsakes by kind, lamps / lighthouses split, visited caves, empty flag)', () => {
+  const p = createProgress({ seed: 201, persist: false });
+  let c = inventoryContent(p);
+  assert.ok(c.empty, 'a fresh save is empty');
+  assert.equal(c.scrapsTotal, 0); assert.equal(c.lamps, 0); assert.equal(c.lighthouses, 0);
+  assert.equal(c.caves.length, 0);
+
+  p.collect('5,3,0', 'leaf', 5, 3);
+  p.collect('6,3,0', 'leaf', 6, 3);
+  p.collect('6,3,1', 'shell', 6, 3);
+  p.light('7,4,0', 7, 4); // a lamp
+  p.light('lh:12,9', 12, 9); // a lighthouse (same store, its own key)
+  p.visitCave('17,2', { x: 17, z: 2, variant: 'stone', step: 1, dunSeed: 555 });
+  p.visitCave('38,-26', { x: 38, z: -26, variant: 'mine', step: 0, dunSeed: 556 });
+
+  c = inventoryContent(p);
+  assert.ok(!c.empty, 'the gathered stuff is there');
+  assert.equal(c.scraps.leaf, 2);
+  assert.equal(c.scraps.shell, 1);
+  assert.equal(c.scrapsTotal, 3);
+  assert.equal(c.lamps, 1, 'the lamps row counts the lamps only');
+  assert.equal(c.lighthouses, 1, 'the lighthouses are split out of the lantern store');
+  assert.equal(c.caves.length, 2);
+  assert.deepEqual(c.caves.map((v) => v.id), ['17,2', '38,-26']);
+  p.reset();
+  assert.ok(inventoryContent(p).empty, 'reset empties the inventory too');
 });
 
 console.log(`\n${n} checks passed`);

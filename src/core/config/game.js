@@ -77,4 +77,11 @@ export const game = {
     /** Key panning speed (view heights per second). */
     panSpeed: 0.9,
   },
+  // ---- inventory (src/game/inventory.js): I = Invantar — what the world has given. Same idiom as the charts. -------
+  inventory: {
+    /** Seconds of the eased slide in / out; how far the follow camera pulls back (share of its distance) and tips (degrees). */
+    duration: 0.6, lift: 0.6, liftPitch: 74,
+    /** Longest side (px) of the page canvas. */
+    texture: 2048,
+  },
 };

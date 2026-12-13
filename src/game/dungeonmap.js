@@ -506,7 +506,11 @@ export function createDungeonMap(ctx) {
     if (e.code === 'Tab') { // "Karten immer über Tab" (owner 2026-12-13) — E is the use key (reserved below)
       if (!active()) return; // the surface page owns the map above
       e.preventDefault();
-      if (!e.repeat) api.toggle();
+      if (!e.repeat) {
+        // only one paper page at a time: the chart replaces the inventory (and vice versa)
+        if (ctx.game && ctx.game.inventory && ctx.game.inventory.open) ctx.game.inventory.show(false);
+        api.toggle();
+      }
       return;
     }
     if (!want) return;
