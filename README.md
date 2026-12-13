@@ -8,9 +8,9 @@ A little paper sailboat on an endless paper sea — **an experiment, still in th
 - **Sail** an endless paper sea — W/S sail, A/D rudder, lighthouses to light up, keepsakes to collect.
 - **Walk** around the islands — L boards and leaves the boat, lamps to light, villages to explore.
 - **Find the cave** — the island hides a cave entrance (a stone arch, or rarely a mine shaft), marked on the chart, and behind it: the way down.
-- **Map it** — E (or Tab) opens the paper chart: the atlas of the sea you've walked, and below, the chart of the cave's rooms — what you've explored, the torches, the lamps, the way up, and which caves you've been to.
+- **Map it** — Tab opens the paper chart: the atlas of the sea you've walked, and below, the chart of the cave's rooms — what you've explored, the torches, the lamps, the way up, and which caves you've been to.
 
-**What we're building right now:** the dungeon below the cave — endless, torch-lit, with roving creatures — is being built and added to the game; every round of feedback makes it better.
+**What we're building right now:** the dungeon below the cave — endless, torch-lit, with roving creatures — and the **inventory (I = Invantar)**: everything you've collected, under one key; every round of feedback makes the game better.
 
 ![The cave on the island — the door into the dungeon](docs/shots/2026-12-13-cave-entrance.png)
 ![The dungeon below — torch light, the banner wall, your lantern](docs/shots/2026-12-13-dungeon-room.png)
@@ -21,7 +21,7 @@ npm ci && npx vite --port=4000      # dev server -> http://127.0.0.1:4000/
 node scripts/test-sailing.mjs       # sailing maths checks
 node scripts/sea-map.mjs 7          # ASCII map of the islands for a seed
 ```
-W / S sail up / down · A / D rudder · L board / leave · Shift run · E or Tab the chart (the atlas above, the rooms of the cave below) · N night · M music · V view · `?seed=N` another sea
+WASD moving (bewegen) · Shift schnell · Tab the chart (the atlas above, the rooms of the cave below) · E einsteigen (board / leave) · N night · M music · V view · `?seed=N` another sea
 
 **If the Windows browser refuses `127.0.0.1:4000`** (the WSL→Windows localhost bridge can go off by itself): `wsl --shutdown` in a PowerShell, then start again. Without a WSL restart: `npx vite --port=4000 --host` and open the WSL IP instead (`hostname -I` in WSL, e.g. `http://172.19.231.68:4000/`).
 

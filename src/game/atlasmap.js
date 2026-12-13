@@ -1,9 +1,9 @@
 // The ATLAS page (owner: atlasmap agent, gameplay pass). Contract: src/game/index.js.
 //
-// Tab / E lifts the view off the diorama and slides a flat paper map page over it: a patchwork of every explored
+// Tab lifts the view off the diorama and slides a flat paper map page over it: a patchwork of every explored
 // cell (the printed tile art read back once from the book bake, washed per biome), an inked coast line round the
 // explored land, lit lanterns, a pin for the traveller, and a legend strip printed along the
-// bottom margin. Escape / Tab / E (or a plain click) closes it; WASD / arrows / drag pan, wheel / + - zoom.
+// bottom margin. Escape / Tab (E in the walk game) / a plain click closes it; WASD / arrows / drag pan, wheel / + - zoom.
 //
 // Cost: nothing while closed (no object in the world scene, no draw call, no per-frame work). While open: ONE
 // draw call (a screen quad drawn after the post chain) + two canvas textures that are redrawn only when the
@@ -71,9 +71,12 @@ function scrapShape(ctx, kind, s) {
 
 export function createAtlasMap(ctx) {
   const { renderer, world, wfc, traveller, follow, controls, daynight, progress, seed, quality } = ctx;
-  // WP-2026-12-13: the E / Tab of the SURFACE only — below, the dungeon page owns it. No realm fn
+  // WP-2026-12-13: the map of the SURFACE only — below, the dungeon page owns the map. No realm fn
   // (the ?walk=1 upstream world) = always active, so the walk game keeps its behaviour (Invariant 1).
   const active = () => (ctx.getRealm ? ctx.getRealm() === 'surface' : true);
+  // "Karten immer über Tab" (owner 2026-12-13): in the SAILING world the map is Tab only — E is the
+  // use key (board / leave, and more to come). The walk game keeps upstream (E + Tab).
+  const mapKeysIncludeE = !(wfc && typeof wfc.isSea === 'function');
   const A = { ...DEFAULTS, ...((CONFIG.game && CONFIG.game.atlasmap) || {}) };
   const P = CONFIG.palette || {};
   const PAPER = P.paper || '#efe0c2';
@@ -509,10 +512,10 @@ export function createAtlasMap(ctx) {
       });
       y += rowH;
     }
-    // ---- the keys (WP-2026-12-13: the owner's list) — the sailing world only (?walk=1 keeps its upstream page)
+    // ---- the keys (WP-2026-12-13: the owner's list, SMALL print) — the sailing world only (?walk=1 keeps its page)
     if (keysLine) {
-      c.save(); c.font = `italic ${Math.max(6, S * 0.52)}px ${SERIF}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = INK; c.globalAlpha = 0.55;
-      c.fillText('W / S sail · A / D rudder · L board / leave · Shift run · E chart · N night · M music · V view', W / 2, y + S * 0.4);
+      c.save(); c.font = `italic ${Math.max(5, S * 0.4)}px ${SERIF}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = INK; c.globalAlpha = 0.6;
+      c.fillText('WASD moving (bewegen) · Shift schnell · Tab Karte · E einsteigen · I Invantar · V ansicht · M Musik · N Nacht', W / 2, y + S * 0.4);
       c.restore();
     }
     g.tPage.needsUpdate = true;
@@ -748,8 +751,8 @@ export function createAtlasMap(ctx) {
   let drag = null;
   function onKeyDown(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.code === 'Tab' || e.code === 'KeyE') {
-      if (!active()) return; // the dungeon page owns E below (realm gate)
+    if (e.code === 'Tab' || (e.code === 'KeyE' && mapKeysIncludeE)) {
+      if (!active()) return; // the dungeon page owns the map below (realm gate)
       e.preventDefault();
       if (!e.repeat) api.toggle();
       return;

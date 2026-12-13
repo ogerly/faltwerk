@@ -1,4 +1,4 @@
-// The DUNGEON MAP page (WP-2026-12-13-FEAT-UI-dungeon-map, P1): E / Tab BELOW opens the chart of the
+// The DUNGEON MAP page (WP-2026-12-13-FEAT-UI-dungeon-map, P1): Tab BELOW opens the chart of the
 // CURRENT cave's dungeon — the rooms and corridors explored so far, the lit torches and lamps, the
 // EXIT room (the banner — "the way up"), the traveller's pin, and the legend strip (rooms / torches /
 // lamps / the way up / the visited caves / the keys). Same paper-page idiom as atlasmap.js: one screen
@@ -29,7 +29,7 @@ export function createDungeonMap(ctx) {
   const { renderer, follow, controls, traveller, progress, seed, quality } = ctx;
   const getGen = ctx.getGen || (() => null);
   const getCaveId = ctx.getCaveId || (() => null);
-  const active = () => (ctx.getRealm ? ctx.getRealm() === 'dungeon' : false); // the E / Tab of the dungeon only
+  const active = () => (ctx.getRealm ? ctx.getRealm() === 'dungeon' : false); // the Tab of the dungeon only
   const A = {
     duration: 0.7, lift: 0.75, liftPitch: 74, minSpan: 5, maxSpan: 90, fitMax: 24, fitPad: 1.5,
     texture: 2048, panSpeed: 0.9,
@@ -312,8 +312,8 @@ export function createDungeonMap(ctx) {
       }
       x += it.w + GAP;
     }
-    // the keys (the owner's list, one line under the strip)
-    body('WASD / click move · Shift run · E map · Esc close · L board / leave', W / 2, frame.y1 + o1 + S * 1.9, Math.max(6, S * 0.56), 'center', 0.6);
+    // the keys (the owner's list, SMALL print, one line under the strip)
+    body('WASD moving (bewegen) · Shift schnell · Tab Karte · E einsteigen · I Invantar · V ansicht · M Musik · N Nacht', W / 2, frame.y1 + o1 + S * 1.9, Math.max(5, S * 0.42), 'center', 0.6);
     // the visited-cave names (left under the frame) — "die besuchten Höhlen"
     if (caveCount() > 0) {
       let ny = frame.y1 + o1 + S * 2.5;
@@ -503,8 +503,8 @@ export function createDungeonMap(ctx) {
   let drag = null;
   function onKeyDown(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.code === 'Tab' || e.code === 'KeyE') {
-      if (!active()) return; // the surface page owns E above
+    if (e.code === 'Tab') { // "Karten immer über Tab" (owner 2026-12-13) — E is the use key (reserved below)
+      if (!active()) return; // the surface page owns the map above
       e.preventDefault();
       if (!e.repeat) api.toggle();
       return;

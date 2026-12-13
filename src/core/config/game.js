@@ -53,7 +53,7 @@ export const game = {
     /** Paper sparks per catch: count, seconds alive, rise speed, size (world units), colour and brightness. */
     sparks: 7, sparkLife: 1.05, sparkRise: 0.55, sparkSize: 0.045, sparkColor: '#ffc45a', sparkGain: 2.2,
   },
-  // ---- atlasmap (src/game/atlasmap.js): the atlas page (Tab / E). Read once when the game is created. ------------
+  // ---- atlasmap (src/game/atlasmap.js): the atlas page (Tab; the walk game keeps E too). Read once when created. --
   atlasmap: {
     /** Seconds of the eased slide in / out; how far the follow camera pulls back (share of its distance) and tips (degrees). */
     duration: 0.7, lift: 0.75, liftPitch: 74,
@@ -66,7 +66,7 @@ export const game = {
     /** Key panning speed (view heights per second). */
     panSpeed: 0.9,
   },
-  // ---- dungeonmap (src/game/dungeonmap.js): the dungeon chart (E / Tab below). Same idiom as atlasmap. -----------
+  // ---- dungeonmap (src/game/dungeonmap.js): the dungeon chart (Tab below). Same idiom as atlasmap. ---------------
   dungeonmap: {
     /** Seconds of the eased slide in / out; how far the follow camera pulls back (share of its distance) and tips (degrees). */
     duration: 0.7, lift: 0.75, liftPitch: 74,

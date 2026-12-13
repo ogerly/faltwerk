@@ -28,7 +28,7 @@ export function createGame(deps) {
   // faltwerk: at sea (the world has an island field) lighthouses join the lanterns
   game.lighthouses = deps.world && typeof deps.world.isSea === 'function' ? createLighthouses(ctx) : null;
   game.atlasmap = createAtlasMap(ctx);
-  // faltwerk (WP-2026-12-13): the dungeon chart — the realm below gets its own paper page (E / Tab).
+  // faltwerk (WP-2026-12-13): the dungeon chart — the realm below gets its own paper page (Tab).
   // Created only where the dungeon realm exists (the sailing world; ?walk=1 has none, Invariant 1).
   // The realm gate (getRealm) makes each page own its key in its realm; the cave id + the live
   // generator come from main.js (both are set per cave when the walker enters).
