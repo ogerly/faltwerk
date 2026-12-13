@@ -1,6 +1,6 @@
 # WP-2026-12-13-FEAT-UI-dungeon-map-explorer-keys
 
-status: open
+status: closed (2026-12-13, P0–P3 shipped + deployed; owner's live review of E-above / E-below pending)
 BY: — / OpenCode / mantis:qwen/qwen3.8-27b / local
 TOPIC: FEAT / SUBTOPIC: UI
 date: 2026-12-13
@@ -123,3 +123,60 @@ Owner (Tianyi), 2026-12-13, after the README round:
   dungeon gated by design in `main.js:173`; Shift-run already exists; progress
   per seed with surface-only explore tracking; lighthouse data present but not
   shown separately; no cave marker / visited flag).
+- 2026-12-13: **P0 done** — `progress.js`: the dungeon cells live PER CAVE
+  (`dungeons: { caveId: { cells } }`, caveId = the cave's cell "x,z", stable per
+  seed — each cave opens into its own dungeon with its own coordinate space, so a
+  cell (4,3) in cave A is not a cell (4,3) in cave B; the surface `cells` store
+  stays untouched) + `caves` (the visited list, with variant/step/dunSeed info for
+  the legend names). New API: `exploreDungeon/exploredDungeon/eachDungeonCell/
+  dungeonCellCount/dungeonCaveIds` + `visitCave/caveVisited/caveInfo/eachCave/
+  caveCount`; new bus events `game:dungeon-explore`, `game:cave-visited`;
+  `summary()` + `reset()` + the save shape cover both (old saves load: unknown
+  sections are simply absent). 5 new pure checks in `test-dungeon.mjs`
+  (separation, per-cave stores, idempotent `visitCave` + single event, per-cave
+  event scoping, reset) → suite 23/23, `test-sailing.mjs` 10/10.
+- 2026-12-13: **P1 done** — new `src/game/dungeonmap.js` (same paper-page idiom
+  as `atlasmap.js`: one screen quad after the post chain + two canvas textures,
+  redrawn only on open / view-leave / progress change; the dungeon page is read
+  by lantern light, always). It charts the CURRENT cave's explored cells (via
+  `progress.eachDungeonCell` + the live generator `ctx.getGen` for floor / wall /
+  doorway / prop / exit), the lit torches & lamps as marks, the EXIT room flagged
+  ("THE WAY UP" banner), the traveller's pin, zoom / pan / fit, Esc / click to
+  close. Realm-gated input (each page owns E/Tab in its own realm — the D25
+  global gate in `main.js` is removed); `game/index.js` creates the chart only
+  where the dungeon realm exists (`?walk=1` never does, Invariant 1),
+  `game.updateDungeon(dt, caveId)` tracks cells into the cave's own store (its own
+  last-cell state — a new cave is a new coordinate space), `game.modal()` covers
+  BOTH pages. `main.js`: `enterDungeon` records the cave in the visited list; the
+  dungeon branch runs `updateDungeon`; the render hook draws the page after
+  `post.render` (no-op while closed).
+- 2026-12-13: **P2 done** — `atlasmap.js`: cave mouths get a DISTINCT dark-arch
+  marker on the chart (at each `wfc.caveAt` cell in the drawn window, charted
+  land only — `?walk=1` has neither, guarded) + legend rows: **Lighthouses lit**
+  (their own row, split out of the lanterns count, which now counts lamps only)
+  and **Caves visited** (the count) + a **keys line** under the legend (the
+  sailing world only, Invariant 1). The dungeon page carries the same: rooms /
+  torches lit / lamps lit / the way up / caves visited + the visited-cave list
+  (variant + position per cave) + the keys line.
+- 2026-12-13: **P3 done** — `HINT_SAIL` + `HINT_DUNGEON` now list the keys the
+  owner asked for (Shift run · E map · WASD / click move · Esc · L board / leave);
+  the README controls line + "what it can do" updated (the chart, both realms,
+  the cave markers). Config: the page's tunables live in `CONFIG.game.dungeonmap`
+  (config-first).
+- 2026-12-13: gates — `test-dungeon.mjs` 23/23, `test-sailing.mjs` 10/10,
+  `npm run build` green, headless smoke of `createDungeonMap` (create / events /
+  dispose) green.
+- 2026-12-13: **Deployed** (Worker `faltwerk`, bundle `index-CszZ6Nyd.js` live,
+  `?walk=1` 200, the bundle carries the new code) for the owner's live review.
+  Workpaper closed; whitepapers WH-003 (chart row) + WH-005 (dungeonmap row +
+  verification) updated; LTM 25; diary entry.
+
+## Next
+
+- Owner's browser: E on the surface (lighthouses row, caves row, keys line, the
+  dark-arch cave markers) and E below (the dungeon chart: rooms, torches, lamps,
+  "THE WAY UP", the visited-cave list, the keys).
+- If a legend row feels cramped at his screen size: tune `CONFIG.game.dungeonmap`
+  / the atlas legend widths — no code.
+- Candidate follow-ups (owner's call, NOT built): the cave's name on the markers
+  (a short label), a "not yet visited" state per cave in the list, minimap.

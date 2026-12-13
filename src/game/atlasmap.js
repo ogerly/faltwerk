@@ -71,6 +71,9 @@ function scrapShape(ctx, kind, s) {
 
 export function createAtlasMap(ctx) {
   const { renderer, world, wfc, traveller, follow, controls, daynight, progress, seed, quality } = ctx;
+  // WP-2026-12-13: the E / Tab of the SURFACE only — below, the dungeon page owns it. No realm fn
+  // (the ?walk=1 upstream world) = always active, so the walk game keeps its behaviour (Invariant 1).
+  const active = () => (ctx.getRealm ? ctx.getRealm() === 'surface' : true);
   const A = { ...DEFAULTS, ...((CONFIG.game && CONFIG.game.atlasmap) || {}) };
   const P = CONFIG.palette || {};
   const PAPER = P.paper || '#efe0c2';
@@ -246,6 +249,13 @@ export function createAtlasMap(ctx) {
     c.fillStyle = '#ffc45a'; c.strokeStyle = INK; c.lineWidth = Math.max(0.75, r * 0.3);
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.stroke();
   }
+  // WP-2026-12-13 (the cave field): a cave mouth on the chart — a dark arch, unmistakable ("besser zu erkennen")
+  function drawCaveArch(c, x, y, r) {
+    c.fillStyle = 'rgba(38, 24, 16, 0.92)';
+    c.beginPath(); c.moveTo(x - r, y + r * 0.7); c.lineTo(x - r, y); c.arc(x, y, r, Math.PI, 0); c.lineTo(x + r, y + r * 0.7); c.closePath(); c.fill();
+    c.strokeStyle = INK; c.globalAlpha = 0.8; c.lineWidth = Math.max(0.75, r * 0.14);
+    c.beginPath(); c.moveTo(x - r, y + r * 0.7); c.lineTo(x - r, y); c.arc(x, y, r, Math.PI, 0); c.lineTo(x + r, y + r * 0.7); c.stroke(); c.globalAlpha = 1;
+  }
   function drawPin(c, x, y, size, dx, dz) {
     c.save();
     // small facing arrow on the ground
@@ -396,9 +406,14 @@ export function createAtlasMap(ctx) {
 
     // ---- legend layout: groups flow into 1-3 rows along the bottom margin
     const s = progress.summary();
+    // WP-2026-12-13: lighthouses get their OWN row (the owner: "es fehlen die lichter anzahl der
+    // leuchttürme") — they share the saved lanterns, so the lamps row counts the lamps only.
+    const lhKeys = (progress.lanternKeys ? progress.lanternKeys() : []).filter((kq) => kq.indexOf('lh:') === 0);
     const groups = [];
     groups.push({ label: 'Scraps', kind: 'scraps', w: SCRAP_IDS.length * 1.3 });
-    groups.push({ label: 'Lanterns', kind: 'lamps', w: 2.3 });
+    groups.push({ label: 'Lanterns', kind: 'lamps', w: 2.3, n: Math.max(0, (s.lanterns || 0) - lhKeys.length) });
+    if (lhKeys.length > 0 || (wfc && typeof wfc.isSea === 'function')) groups.push({ label: 'Lighthouses', kind: 'lighthouses', w: 2.6, n: lhKeys.length });
+    if (wfc && typeof wfc.caveAt === 'function') groups.push({ label: 'Caves', kind: 'caves', w: 2.4, n: progress.caveCount ? progress.caveCount() : 0 });
     groups.push({ label: 'Explored', kind: 'cells', w: 2.5 });
     groups.push({ label: '', kind: 'rose', w: 1.5 });
     const GAP = 0.7;
@@ -418,7 +433,9 @@ export function createAtlasMap(ctx) {
       if (best.size >= 3.7 * u) break;
     }
     const S = best.size; const rowH = S * 1.62;
-    const legendH = best.rows.length * rowH + S * 0.25;
+    // the sailing world gets a keys line under the rows ("eine auflistung der tastenfunktionen") — reserve its space
+    const keysLine = !!(wfc && typeof wfc.isSea === 'function');
+    const legendH = best.rows.length * rowH + S * 0.25 + (keysLine ? S * 0.85 : 0);
     frame.x0 = margin; frame.y0 = margin; frame.x1 = W - margin; frame.y1 = H - margin * 0.75 - legendH;
 
     // ---- neatline round the map
@@ -466,7 +483,17 @@ export function createAtlasMap(ctx) {
           });
         } else if (gq.kind === 'lamps') {
           drawLamp(c, x + S * 0.5, cy, S * 0.17);
-          numeral(s.lanterns, x + S * 1.08, cy + S * 0.02, Math.max(9, S * 0.46));
+          numeral(gq.n != null ? gq.n : s.lanterns, x + S * 1.08, cy + S * 0.02, Math.max(9, S * 0.46));
+        } else if (gq.kind === 'lighthouses') {
+          // a small tower: the body + the lit lamp room
+          c.save(); c.translate(x + S * 0.5, cy); c.fillStyle = '#e8ddc4'; c.strokeStyle = INK; c.lineWidth = Math.max(0.75, S * 0.05);
+          c.beginPath(); c.moveTo(-S * 0.16, S * 0.34); c.lineTo(S * 0.16, S * 0.34); c.lineTo(S * 0.11, -S * 0.2); c.lineTo(-S * 0.11, -S * 0.2); c.closePath(); c.fill(); c.stroke();
+          drawLamp(c, 0, -S * 0.26, S * 0.11);
+          c.restore();
+          numeral(gq.n, x + S * 1.08, cy + S * 0.02, Math.max(9, S * 0.46));
+        } else if (gq.kind === 'caves') {
+          drawCaveArch(c, x + S * 0.5, cy - S * 0.04, S * 0.2);
+          numeral(gq.n, x + S * 1.08, cy + S * 0.02, Math.max(9, S * 0.46));
         } else if (gq.kind === 'cells') {
           // a tiny patchwork swatch
           const q = S * 0.26; const sx = x + S * 0.1; const sy = cy - q;
@@ -481,6 +508,12 @@ export function createAtlasMap(ctx) {
         x += (gq.w + GAP) * S;
       });
       y += rowH;
+    }
+    // ---- the keys (WP-2026-12-13: the owner's list) — the sailing world only (?walk=1 keeps its upstream page)
+    if (keysLine) {
+      c.save(); c.font = `italic ${Math.max(6, S * 0.52)}px ${SERIF}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = INK; c.globalAlpha = 0.55;
+      c.fillText('W / S sail · A / D rudder · L board / leave · Shift run · E chart · N night · M music · V view', W / 2, y + S * 0.4);
+      c.restore();
     }
     g.tPage.needsUpdate = true;
     pageDirty = false;
@@ -637,11 +670,18 @@ export function createAtlasMap(ctx) {
     }
     c.globalAlpha = 1;
 
-    // 4. marks: lanterns, the traveller's pin (sized for the zoom they were drawn at)
+    // 4. marks: lanterns, the cave mouths (the cave field), the traveller's pin (sized for the zoom)
     const mark = Math.max(1.1, span * 0.075) * ppc;
     for (const p of lamps.values()) {
       const x = X(p[0]); const y = Y(p[1]);
       if (x > -20 && y > -20 && x < TW + 20 && y < TH + 20) drawLamp(c, x, y, Math.max(2, mark * 0.07));
+    }
+    if (wfc && typeof wfc.caveAt === 'function') {
+      for (let cz = cz0; cz <= cz1; cz++) for (let cx = cx0; cx <= cx1; cx++) {
+        if (!has(cx, cz)) continue; // only charted (explored) land gets a mouth
+        if (!wfc.caveAt(cx, cz)) continue;
+        drawCaveArch(c, X(cx), Y(cz), Math.max(3, mark * 0.2));
+      }
     }
     const md = traveller.moveDir || { x: 0, z: -1 };
     drawPin(c, X(traveller.position.x / TILE_SIZE), Y(traveller.position.z / TILE_SIZE), mark * 0.8, md.x, md.z);
@@ -709,6 +749,7 @@ export function createAtlasMap(ctx) {
   function onKeyDown(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Tab' || e.code === 'KeyE') {
+      if (!active()) return; // the dungeon page owns E below (realm gate)
       e.preventDefault();
       if (!e.repeat) api.toggle();
       return;

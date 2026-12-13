@@ -11,6 +11,7 @@ import { createScraps } from './scraps.js';
 import { createLanterns } from './lanterns.js';
 import { createAtlasMap } from './atlasmap.js';
 import { createLighthouses } from './lighthouses.js'; // faltwerk
+import { createDungeonMap } from './dungeonmap.js'; // faltwerk (WP-2026-12-13): the dungeon chart (E below)
 
 export function createGame(deps) {
   const { seed, traveller, persist = true } = deps;
@@ -27,9 +28,20 @@ export function createGame(deps) {
   // faltwerk: at sea (the world has an island field) lighthouses join the lanterns
   game.lighthouses = deps.world && typeof deps.world.isSea === 'function' ? createLighthouses(ctx) : null;
   game.atlasmap = createAtlasMap(ctx);
-  const parts = [game.scraps, game.lanterns, game.lighthouses, game.atlasmap].filter(Boolean);
+  // faltwerk (WP-2026-12-13): the dungeon chart — the realm below gets its own paper page (E / Tab).
+  // Created only where the dungeon realm exists (the sailing world; ?walk=1 has none, Invariant 1).
+  // The realm gate (getRealm) makes each page own its key in its realm; the cave id + the live
+  // generator come from main.js (both are set per cave when the walker enters).
+  game.dungeonmap = deps.dungeon ? createDungeonMap(ctx) : null;
+  const parts = [game.scraps, game.lanterns, game.lighthouses, game.atlasmap, game.dungeonmap].filter(Boolean);
   let lastCx = NaN;
   let lastCz = NaN;
+  // the dungeon has its own "last cell" state: the surface chart and the dungeon chart are different
+  // coordinate spaces, and a new cave is a brand-new dungeon (its first cell may match the last cell
+  // of the previous cave — both spawn near the origin).
+  let lastDCx = NaN;
+  let lastDCz = NaN;
+  let lastCaveId = null;
 
   game.update = (dt) => {
     const p = traveller.position;
@@ -44,9 +56,23 @@ export function createGame(deps) {
     }
     for (const part of parts) part.update(dt);
   };
+  /** faltwerk (WP-2026-12-13): the same tracking below — but into the DUNGEON store of THIS cave
+   *  (each cave has its own coordinate space, so the surface chart stays clean and vice versa). */
+  game.updateDungeon = (dt, caveId) => {
+    if (!caveId) return;
+    if (caveId !== lastCaveId) { lastCaveId = caveId; lastDCx = NaN; lastDCz = NaN; }
+    const p = traveller.position;
+    const cx = Math.round(p.x / TILE_SIZE);
+    const cz = Math.round(p.z / TILE_SIZE);
+    if (cx !== lastDCx || cz !== lastDCz) {
+      lastDCx = cx; lastDCz = cz;
+      progress.exploreDungeon(caveId, cx, cz);
+    }
+    if (game.dungeonmap) game.dungeonmap.update(dt); // only the dungeon chart (surface features stay frozen below)
+  };
   game.settle = () => { for (const part of parts) if (part.settle) part.settle(); };
-  /** True while a full-screen game view (the atlas map) is open: walking input should be ignored. */
-  game.modal = () => !!(game.atlasmap && game.atlasmap.open);
+  /** True while a full-screen game view (the atlas map OR the dungeon map) is open: walking input is ignored. */
+  game.modal = () => !!(game.atlasmap && game.atlasmap.open) || !!(game.dungeonmap && game.dungeonmap.open);
   game.dispose = () => { for (const part of parts) part.dispose(); };
   return game;
 }

@@ -184,16 +184,16 @@ async function boot() {
     CONFIG.game.scraps.density = CONFIG.sea.game.scrapDensity;
     CONFIG.game.lanterns.catchRadius = CONFIG.sea.game.lanternCatchRadius;
   }
-  // faltwerk (WP DUN): the paper chart (Tab / E) is a surface thing — it must not open in the dungeon.
-  if (gen) window.addEventListener('keydown', (e) => {
-    if (realm === 'dungeon' && (e.code === 'Tab' || e.code === 'KeyE')) e.stopImmediatePropagation();
-  }, true);
+  // faltwerk (WP-2026-12-13): the paper chart (E / Tab) now has TWO pages — the surface atlas AND
+  // the dungeon map (the owner: "wenn wir die höhle betreten dann fehlen die MAP die ich mit E
+  // aufrufen kann"). Each page gates its own key by realm (getRealm), so no global gate is needed.
   // Gameplay progress is saved independently for each world seed.
-  const game = createGame({ scene, renderer, world, wfc, traveller, follow, controls, lights, post, daynight, music, audio, life, assets, materials, seed, quality });
+  const game = createGame({ scene, renderer, world, wfc, traveller, follow, controls, lights, post, daynight, music, audio, life, assets, materials, seed, quality, dungeon, getGen: () => gen, getCaveId: () => (currentCave ? currentCave.cell[0] + ',' + currentCave.cell[1] : null), getRealm: () => realm });
   follow.setAssistGate(game.modal);
 
   // faltwerk (D20): L = board & disembark — one key, two directions, only in reach
-  const HINT_SAIL = 'A / D rudder &nbsp;·&nbsp; W / S sail &nbsp;·&nbsp; Tab chart &nbsp;·&nbsp; N night &nbsp;·&nbsp; M music &nbsp;·&nbsp; V view &nbsp;·&nbsp; L board / leave';
+  // (WP-2026-12-13: the key list the owner asked for — Shift run, E map, the board / leave)
+  const HINT_SAIL = 'A / D rudder &nbsp;·&nbsp; W / S sail &nbsp;·&nbsp; L board / leave &nbsp;·&nbsp; Shift run &nbsp;·&nbsp; E map &nbsp;·&nbsp; N night &nbsp;·&nbsp; M music &nbsp;·&nbsp; V view';
   function setMode(m) {
     if (m === mode) return;
     mode = m;
@@ -249,7 +249,8 @@ async function boot() {
 
   // ---- the dungeon realm (WP DUN): the cave mouth on the island, the endless dungeon below -------------
   const HINT_CAVE = 'a dark cave — walk in to descend';
-  const HINT_DUNGEON = 'the banner marks the way up &nbsp;·&nbsp; the torches light the rooms';
+  // (WP-2026-12-13: the keys the owner asked for — E map, Shift run, WASD / click move, Esc)
+  const HINT_DUNGEON = 'the banner marks the way up &nbsp;·&nbsp; the torches light the rooms &nbsp;·&nbsp; E map &nbsp;·&nbsp; Shift run &nbsp;·&nbsp; WASD / click move &nbsp;·&nbsp; Esc close';
   const DUN_BG = new THREE.Color(16 / 255, 12 / 255, 22 / 255);
   let surfBg = null;
   let transitioning = false;
@@ -296,6 +297,8 @@ async function boot() {
     if (transitioning || realm !== 'surface' || !cave) return;
     if (!dungeon.loaded) { flashHint('the cave is still dark — the page below did not load'); return; } // atlas failed: no void
     currentCave = cave;
+    // WP-2026-12-13: "die besuchten Höhlen" — the cave joins the visited list (id = its cell, stable per seed)
+    game.progress.visitCave(cave.cell[0] + ',' + cave.cell[1], { x: cave.cell[0], z: cave.cell[1], variant: cave.variant, step: cave.step, dunSeed: cave.dunSeed });
     const g = createDungeonGen({ seed: cave.dunSeed }); // this cave's own dungeon (C2)
     gen = g;
     dungeon.setGen(g);
@@ -379,6 +382,8 @@ async function boot() {
     } else if (dungeon) {
       dungeon.update(dt, p, follow.camera);
       if (dunAnimals) dunAnimals.update(dt, p); // the small lives of the rooms
+      // WP-2026-12-13: explore tracking below — into THIS cave's dungeon store (the surface chart stays clean)
+      if (currentCave && game.updateDungeon) game.updateDungeon(dt, currentCave.cell[0] + ',' + currentCave.cell[1]);
     }
     // the cave mouth (surface) / the banner (dungeon) — on foot, never mid-transition
     if (gen && !transitioning && !game.modal()) {
@@ -408,6 +413,7 @@ async function boot() {
     post.setFocus(follow.focusPoint);
     post.render(dt);
     game.atlasmap.render(); // Drawn over the finished frame; no-op while closed.
+    if (game.dungeonmap) game.dungeonmap.render(); // WP-2026-12-13: the dungeon page (no-op while closed)
   }
 
   const loop = createLoop({ update, render });

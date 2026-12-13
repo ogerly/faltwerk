@@ -66,4 +66,15 @@ export const game = {
     /** Key panning speed (view heights per second). */
     panSpeed: 0.9,
   },
+  // ---- dungeonmap (src/game/dungeonmap.js): the dungeon chart (E / Tab below). Same idiom as atlasmap. -----------
+  dungeonmap: {
+    /** Seconds of the eased slide in / out; how far the follow camera pulls back (share of its distance) and tips (degrees). */
+    duration: 0.7, lift: 0.75, liftPitch: 74,
+    /** Zoom limits (cells across the map frame height), widest opening view, blank cells kept round the rooms when fitting. */
+    minSpan: 5, maxSpan: 90, fitMax: 24, fitPad: 1.5,
+    /** Longest side (px) of the page / map canvases. */
+    texture: 2048,
+    /** Key panning speed (view heights per second). */
+    panSpeed: 0.9,
+  },
 };

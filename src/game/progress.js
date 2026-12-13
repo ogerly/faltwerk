@@ -1,13 +1,20 @@
 // Save game: one store per world seed in localStorage.
 //
 // Events on the app bus (src/core/events.js), emitted only when something NEW happens:
-//   'game:explore'  { cx, cz, biome, count }                  first visit of a cell
+//   'game:explore'  { cx, cz, biome, count }                  first visit of a surface cell
 //   'game:collect'  { kind, key, x, z, count }                a scrap was picked up
 //   'game:lantern'  { key, x, z, count }                      a lamp was lit
+//   'game:dungeon-explore' { caveId, cx, cz, count }          first visit of a DUNGEON cell (per cave)
+//   'game:cave-visited'  { id, info, count }                  the walker entered a cave (the visited list)
 //   'game:reset'    {}
+//
+// DUNGEON CELLS ARE KEPT PER CAVE (WP-2026-12-13, the cave field): each cave opens into its OWN
+// dungeon with its own coordinate space — a cell (4,3) in cave A is not a cell (4,3) in cave B. So
+// `dungeons` is a map: caveId ("cx,cz" of the cave entrance) -> { cells: { "cx,cz": 1 } }. The
+// SURFACE store (`cells`) and the DUNGEON stores never mix (both realms share the coordinate space).
 import { bus } from '../core/events.js';
 
-const blank = () => ({ cells: {}, scraps: {}, scrapCounts: {}, lanterns: {} });
+const blank = () => ({ cells: {}, scraps: {}, scrapCounts: {}, lanterns: {}, dungeons: {}, caves: {} });
 
 export function createProgress({ seed = 0, persist = true } = {}) {
   const KEY = 'popup-atlas:v1:' + seed;
@@ -79,10 +86,49 @@ export function createProgress({ seed = 0, persist = true } = {}) {
     },
     lit(key) { return !!data.lanterns[key]; },
     lanternCount() { return Object.keys(data.lanterns).length; },
+    /** Lantern keys (lamps "cx,cz,i" + lighthouses "lh:rx,rz") — for the legend's separate rows. */
+    lanternKeys() { return Object.keys(data.lanterns); },
+
+    // ---- the dungeons below (per cave — each cave has its own coordinate space) --------------------------
+    /** Mark a DUNGEON cell as walked, in THAT CAVE's store. caveId = "cx,cz" of the cave entrance. */
+    exploreDungeon(caveId, cx, cz) {
+      const d = data.dungeons[caveId] || (data.dungeons[caveId] = { cells: {} });
+      const k = ck(cx, cz);
+      if (d.cells[k]) return false;
+      d.cells[k] = 1;
+      touch();
+      bus.emit('game:dungeon-explore', { caveId, cx, cz, count: Object.keys(d.cells).length });
+      return true;
+    },
+    exploredDungeon(caveId, cx, cz) { const d = data.dungeons[caveId]; return !!(d && d.cells[ck(cx, cz)]); },
+    /** Iterate the cave's explored dungeon cells: fn(cx, cz). */
+    eachDungeonCell(caveId, fn) { const d = data.dungeons[caveId]; if (d) for (const k in d.cells) { const i = k.indexOf(','); fn(+k.slice(0, i), +k.slice(i + 1)); } },
+    dungeonCellCount(caveId) { const d = data.dungeons[caveId]; return d ? Object.keys(d.cells).length : 0; },
+    dungeonCaveIds() { return Object.keys(data.dungeons); },
+
+    // ---- the visited caves ("die besuchten Höhlen") -------------------------------------------------------
+    /** Record that the walker entered a cave. id = the cave's cell "x,z" (stable per world seed).
+     *  info = { x, z, variant, step, dunSeed } (for the legend's names). @returns true if new */
+    visitCave(id, info) {
+      if (data.caves[id]) return false;
+      data.caves[id] = info || { id };
+      if (!data.dungeons[id]) data.dungeons[id] = { cells: {} };
+      touch();
+      bus.emit('game:cave-visited', { id, info: data.caves[id], count: Object.keys(data.caves).length });
+      return true;
+    },
+    caveVisited(id) { return !!data.caves[id]; },
+    caveInfo(id) { return data.caves[id] || null; },
+    /** Iterate the visited caves: fn(id, info). */
+    eachCave(fn) { for (const k in data.caves) fn(k, data.caves[k]); },
+    caveCount() { return Object.keys(data.caves).length; },
 
     /** Plain summary for the atlas page / debugging. */
     summary() {
-      return { cells: api.cellCount(), scraps: { ...data.scrapCounts }, lanterns: api.lanternCount() };
+      return {
+        cells: api.cellCount(), scraps: { ...data.scrapCounts }, lanterns: api.lanternCount(),
+        caves: api.caveCount(),
+      };
     },
     save,
     reset() {

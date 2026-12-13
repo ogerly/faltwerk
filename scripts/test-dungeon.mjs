@@ -5,6 +5,8 @@ import { createSeaGen } from '../src/world/seagen.js';
 import { registerCaveModel, caveModel, caveModelIds, CAVE_VARIANTS } from '../src/world/cave.js';
 import { MODELS } from '../src/core/models.js';
 import { CONFIG } from '../src/core/config.js';
+import { createProgress } from '../src/game/progress.js';
+import { bus } from '../src/core/events.js';
 
 let n = 0;
 const ok = (name, fn) => { fn(); n++; console.log('ok  ', name); };
@@ -291,6 +293,74 @@ ok('cave setting: the ring around the entrance is dressed (rocks/hills/forest/gr
     }
   }
   assert.ok(checked >= 1, `at least one cave has a dressed ring (checked ${checked})`);
+});
+
+// ---- the progress store: surface and dungeon never mix (WP-2026-12-13-FEAT-UI-dungeon-map, P0) ----------------
+ok('progress: surface cells and dungeon cells never mix (separate stores)', () => {
+  const p = createProgress({ seed: 101, persist: false });
+  p.explore(5, 3, 'heartland');
+  assert.ok(!p.exploredDungeon('38,-26', 5, 3), 'a surface cell is not a dungeon cell');
+  p.exploreDungeon('38,-26', 5, 3);
+  assert.ok(p.explored(5, 3), 'the surface cell stays what it was');
+  assert.ok(!p.exploredDungeon('38,-26', 6, 3), 'an unvisited dungeon cell is unvisited');
+  assert.equal(p.cellCount(), 1, 'the surface count is untouched by dungeon play');
+  assert.equal(p.dungeonCellCount('38,-26'), 1);
+});
+
+ok('progress: each cave keeps its OWN dungeon store (multi-cave)', () => {
+  const p = createProgress({ seed: 102, persist: false });
+  p.exploreDungeon('38,-26', 4, 3);
+  p.exploreDungeon('38,-26', 5, 3);
+  assert.equal(p.dungeonCellCount('38,-26'), 2);
+  // the same coordinates in a DIFFERENT cave's dungeon: not visited there
+  assert.ok(!p.exploredDungeon('7,12', 4, 3), 'cell (4,3) of cave B is not cell (4,3) of cave A');
+  p.exploreDungeon('7,12', 4, 3);
+  assert.equal(p.dungeonCellCount('7,12'), 1, 'cave B counts only its own cells');
+  assert.equal(p.dungeonCellCount('38,-26'), 2, 'cave A is untouched');
+  assert.ok(p.dungeonCaveIds().includes('38,-26') && p.dungeonCaveIds().includes('7,12'));
+});
+
+ok('progress: visitCave is idempotent + emits one event + the cave store is pre-created', () => {
+  const p = createProgress({ seed: 103, persist: false });
+  const seen = [];
+  const off = bus.on('game:cave-visited', (e) => seen.push(e));
+  const info = { x: 38, z: -26, variant: 'stone', step: 1, dunSeed: 12345 };
+  assert.equal(p.visitCave('38,-26', info), true, 'first entry is new');
+  assert.equal(p.visitCave('38,-26', info), false, 're-entry is not new');
+  assert.equal(p.caveCount(), 1);
+  assert.ok(p.caveVisited('38,-26'));
+  assert.deepEqual(p.caveInfo('38,-26'), info, 'the info is kept for the legend');
+  assert.equal(seen.length, 1, 'exactly one game:cave-visited event');
+  assert.equal(seen[0].count, 1);
+  assert.ok(p.exploredDungeon('38,-26', 1, 1) === false, 'the dungeon store exists but is empty');
+  p.exploreDungeon('38,-26', 1, 1);
+  assert.equal(p.dungeonCellCount('38,-26'), 1);
+  off();
+});
+
+ok('progress: dungeon explore events fire only for NEW cells of THAT cave', () => {
+  const p = createProgress({ seed: 104, persist: false });
+  const seen = [];
+  const off = bus.on('game:dungeon-explore', (e) => seen.push(e));
+  p.exploreDungeon('1,1', 4, 3);
+  p.exploreDungeon('1,1', 4, 3); // repeat: no event
+  p.exploreDungeon('2,2', 4, 3); // same cell, other cave: its own event
+  off();
+  assert.equal(seen.length, 2, `two events (got ${seen.length})`);
+  assert.deepEqual([seen[0].caveId, seen[1].caveId], ['1,1', '2,2']);
+  assert.equal(seen[0].count, 1);
+});
+
+ok('progress: reset clears surface, dungeons AND the visited caves', () => {
+  const p = createProgress({ seed: 105, persist: false });
+  p.explore(2, 2, 'heartland');
+  p.exploreDungeon('9,9', 4, 3);
+  p.visitCave('9,9', { x: 9, z: 9, variant: 'mine', step: 0, dunSeed: 77 });
+  p.reset();
+  assert.equal(p.cellCount(), 0);
+  assert.equal(p.dungeonCellCount('9,9'), 0);
+  assert.equal(p.caveCount(), 0);
+  assert.ok(!p.caveVisited('9,9'));
 });
 
 console.log(`\n${n} checks passed`);
