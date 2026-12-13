@@ -4,6 +4,38 @@ One entry per working session, newest first.
 
 ---
 
+## Session 6 — 2026-12-12/13: the dungeon — a second endless realm (D25)
+
+**Asked**
+- Tianyi: *"bitte ein workpaper anlegen und eine weitere landschaft / Dungon planen und umsetzen. hier sind example dateien. WORKING\TOOLS\dungeon"*
+- His three decisions: entry = **cave entrance IN the world** (not a URL param); creatures = **ambient / roving, no combat**; maps = **ENDLESS**, *"die selbe spielengine … die selbe art und weise"* as the surface.
+- First preview: *"für den anfang ganz ok. aber es läuft noch nicht wirklich was rum. und so ist es auch sehr dunkel. sinn macht es das er seine lampe die er in der hand hat an hat …"*
+- Iteration 2: *"die höhle müssen wir stylisch umbauen … es ist sehr eckig"* → two new stylised variants (stone / mine).
+- Iteration 3: *"die mine sollte selten sein … 10-20% … es sollten auch vermert felsen, steine oder wald und den eingang in einen dungon geben"* — plus the sign-off: *"bitte alles ziwschenspeichern und comitten und pushen. zu github und zu cloudflare"*.
+
+**Did**
+- **P0 art (I3):** the owner's PIL generators moved to their documented home `scripts/{gen-dungeon-sheet,gen-cave-entrance}.py` and run → `public/textures/art/dungeon.{png,json}` + `public/textures/art/cave/` (2 variants × front card + floor mat + `cave_entrance.json`). **The owner's vendored copies are canonical** (dungeon sheet byte-identical, cave art pixel-identical — verified).
+- **P1 `src/world/dungeng.js`:** the endless dungeon generator — the SAME public contract as wfc/seagen (`get/peek/ensureRegion/size/stats/chunkSize:8`), deterministic, chunk-independent; room lattice (block 10) + every room block owns one corridor to its east/south neighbour (+ hashed extras) → **one connected network by construction**; walls derived from floor edges; torch/lamp props; sparse spawns of 6 species; a guaranteed **EXIT room** at the dungeon origin (banner wall + 2 lit torches + trigger cell) — the only way out, always reachable.
+- **P2 realm + cave:** `src/world/dungeonworld.js` (streams a ~10-cell window around the walker; instanced paper cards — 4 InstancedMeshes, ONE shared Lambert material; the walker contract `isWalkable/heightAt/clearance/surfaceAt`) + `src/world/cave.js` (the `cave_entrance` sea tile: stone/mine variants, deterministic per seed — mine rare `caveMineChance 0.15`; both variants join MODELS, only the selected one gets a prototype; the entrance sits in a natural dress ring of rocks/hills/forest, the southern approach stays open) + the realm switch in `src/main.js` (a **facade world** delegates surface ⇄ dungeon, so `traveller.js`/`controls.js` stay unchanged; fade → teleport → light rig + background + animal pools; the boat stays moored; exit-room trigger → back to the cave). `?walk=1` untouched (no cave — invariant 1).
+- **P3 light + creatures:** purple ambient (CONFIG) + 3 PointLights bound each frame to the nearest LIT torches (flicker at the atlas `flickerHz`) + additive glow billboards; **the traveller's hand-lantern STAYS ON below** (owner: *"seine lampe die er in der hand hat an"* — re-boosted per frame after `lights.update()` to `dungeon.lanternIntensity 2.2 / distance 9` vs. surface 1.1/6.5); 6 ambient creatures (`src/life/dungeonanimals.js`, 1 InstancedMesh, roving, bats hover, **no combat** — owner).
+- **Look (three owner iterations, all values in `src/core/config/dungeon.js`):** less dark (ambient 0.85, fog `#181325` 18–40, torch base 3.0); creatures read clearly and move (scale 2.2, spawn 0.14, livelier gait); the mine is the rare entrance (owner: 10–20 %); the entrance is a landmark in a natural setting (dress ring, open approach).
+- **Verified:** `scripts/test-dungeon.mjs` **15/15** (incl. cave variant rarity + dress ring) + `test-sailing.mjs` **10/10** + `npm run build` green; `?walk=1` invariant intact.
+
+**Changed**
+- New: `src/world/{dungeng,dungeonworld,cave}.js`, `src/life/dungeonanimals.js`, `src/core/config/dungeon.js`, `scripts/{test-dungeon.mjs,gen-dungeon-sheet.py,gen-cave-entrance.py}`, `public/textures/art/dungeon.{png,json}`, `public/textures/art/cave/*` (5 files), `docs/shots/2026-12-12-{dungeon-preview,cave-entrance-preview}.png`.
+- Edited: `src/main.js`, `src/world/seagen.js`, `src/core/config.js` (registers the dungeon config), `decisions.md` (D25), `architecture.md` (§11), `README.md`, `PROJEKT-READ.md`, `docs/WALKTHROUGH.zh.md`, `WORKING/WHITEPAPER/{WH-001,WH-003,WH-005 (new),INDEX.md}`, `WORKING/MEMORY/ltm-index.md` (22), `WORKING/DIARY/2026-12.md`, `.gitignore` (`__pycache__/`).
+- Untracked (owner call, untouched): `package-lock.json` diff, `docs/boot-candidates/` (33 MB), `edit-test*.json`, the owner's originals in `WORKING/TOOLS/dungeon/` (byte-identical to the committed canonical copies).
+
+**Stuck or waiting**
+- Owner re-check of the dungeon feel (three feedback rounds so far; more expected — *"es gibt weiteres"*).
+- (unchanged: I16 sea sound, I22 first-visit shader hitch, I14 touch, I15 island colour, `public/social-card.jpg` old name, `docs/boot-candidates/` keep-or-delete.)
+
+**Next** (suggested, in order)
+1. Further dungeon look/feel iterations per owner feedback — every knob is in `CONFIG.dungeon` (no code needed for tuning).
+2. I16 (sea sound), I22 (first-visit hitch), I14 (touch) — as before.
+
+---
+
 ## Session 5 — 2026-12-11: cool start image + ten-card progress (boot page v2)
 
 **Asked**

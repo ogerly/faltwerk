@@ -1,6 +1,6 @@
 # WP-2026-12-12-FEAT-DUN-dungeon-landscape
 
-status: open
+status: closed (2026-12-13, AAMS session end; owner sign-off for this section 2026-12-13 — more feedback expected, see "Next steps")
 BY: — / OpenCode / mantis:qwen/qwen3.8-27b / local
 TOPIC: FEAT / SUBTOPIC: DUN
 date: 2026-12-12
@@ -374,6 +374,74 @@ the fade); D24 hosting untouched (deploy = build + wrangler).
 - 2026-12-12 (session section closed by the owner):
   > *"dann sind wir mit dem session abschnitt erstmal fertig. bitte alles
   > ziwschenspeichern und comitten und pushen. zu github und zu cloudflare"*
-  → the owner signs off this section (the workpaper stays OPEN — more feedback
-    is expected), approves the **live deploy** (P4 deploy part), and asks for
-    everything to be saved / committed / pushed (GitHub + Cloudflare).
+  → the owner signs off this section, approves the **live deploy** (done —
+    live-verified 2026-12-12: new bundle + cave assets 200), and asks for
+    everything to be saved / committed / pushed (GitHub + Cloudflare — done).
+- 2026-12-13 (owner): *"bitte alles zwischenspeichern und dokumentieren AAMS,
+  comitten und pushen, danke"* → AAMS session-end protocol executed:
+  - **P4 docs (the workpaper's own plan):** `decisions.md` **D25**,
+    `architecture.md` **§11**, `README.md` (one line), `docs/WALKTHROUGH.zh.md`
+    (第 6 个 session + table row + decisions + next steps), `progress.md`
+    (Session 6), `PROJEKT-READ.md` (config-first now includes `CONFIG.dungeon.*`).
+  - **Whitepapers (WP → WH → LTM, never skipped):** **WH-005 (new, stable)**
+    "The dungeon realm"; WH-001 (identity item 3, layout, run, invariant 4
+    corrected to D24); WH-003 (cave-entrance row); WHITEPAPER/INDEX.md (+WH-005).
+  - **Memory:** LTM entry **22** (the full dungeon truth). **Diary:** 2026-12-12
+    (implementation + deploy) + 2026-12-13 (AAMS close + push) appended.
+  - **Close:** workpaper completed (file protocol below) and moved to
+    `WORKING/WORKPAPER/closed/`.
+
+## File protocol
+
+**New:** `src/world/{dungeng,dungeonworld,cave}.js`, `src/life/dungeonanimals.js`,
+`src/core/config/dungeon.js`, `scripts/{test-dungeon.mjs,gen-dungeon-sheet.py,
+gen-cave-entrance.py}`, `public/textures/art/dungeon.{png,json}`,
+`public/textures/art/cave/{4 PNGs + cave_entrance.json}`,
+`docs/shots/2026-12-12-{dungeon-preview,cave-entrance-preview}.png`,
+`WORKING/WHITEPAPER/WH-005-ARCH-dungeon-realm.md`.
+
+**Edited:** `src/main.js` (cave art load + register, realm switch, applyLook,
+per-frame lantern boost), `src/world/seagen.js` (cave cell + variant + dress
+ring), `src/core/config.js` (registers `CONFIG.dungeon`), `decisions.md` (D25),
+`architecture.md` (§11), `README.md`, `progress.md`, `PROJEKT-READ.md`,
+`docs/WALKTHROUGH.zh.md`, `WORKING/WHITEPAPER/{WH-001,WH-003,INDEX}.md`,
+`WORKING/MEMORY/ltm-index.md` (22), `WORKING/DIARY/2026-12.md`, `.gitignore`
+(`__pycache__/`).
+
+**Commits (main, pushed to `ogerly/faltwerk`):** `342fe68` (P0 art) · `cdee7cd`
+(P1 generator) · `5d1f124` (P2+P3 realm/cave/creatures) · `5bf0c86` (atlas-fail
+guard) · `a01485d` (iteration 1 look) · `a90855e` (iteration 2 cave art) ·
+`937fd5c` (iteration 3 rarity + dress ring) · + the AAMS-close commit (2026-12-13).
+
+**Deploy:** Worker `faltwerk` (D24) — `https://faltwerk.onlinedemo44.workers.dev/`
+live-verified (bundle `index-nNO_PZBV.js` = the iteration-3 build; cave assets 200).
+
+**Untouched (owner-held):** `package-lock.json` diff, `docs/boot-candidates/`
+(33 MB), `edit-test*.json`, the owner's originals in `WORKING/TOOLS/dungeon/`
+(byte-identical to the committed canonical copies — provenance kept, no
+duplicates committed).
+
+## Decisions (summary → D25)
+
+- D25 (owner + three owner decisions): the dungeon as a **second endless realm**
+  behind a **cave entrance in the world**; creatures **ambient, no combat**;
+  **ENDLESS, same engine, same way** (precedent = the sea / `seagen.js`).
+- Look (owner, iterations 1–3): hand-lantern ON below; less dark; creatures
+  lively + larger + denser; the **mine variant is rare (15 %)**; the entrance
+  sits in a **natural setting** with an open approach. **All values in
+  `src/core/config/dungeon.js`.**
+- Art (I3): the owner's generators live in `scripts/` (their documented home);
+  **the owner's vendored PNGs are the canonical assets** (verified identical).
+- Invariants: `?walk=1` unchanged (no cave); D17/D18/D19 boot untouched; D24
+  hosting (build + wrangler) untouched.
+
+## Next steps
+
+1. **Owner feedback continues** (*"es gibt weiteres"*): dungeon look/feel
+   iterations — every knob is in `CONFIG.dungeon`, most asks need no code.
+2. Re-check the owner-held items when the owner is ready: `docs/boot-candidates/`
+   (keep/delete), `public/social-card.jpg` (old name), `package-lock.json` diff.
+3. Open candidates (unchanged): I16 sea sound, I22 first-visit shader hitch,
+   I14 touch, I15 island colour.
+4. The unused Cloudflare **Pages** project `faltwerk` may be deleted in the
+   dashboard (D24: Pages is out; Workers deliver the game).

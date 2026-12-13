@@ -9,6 +9,7 @@ never moved. Author-free by convention (truth-in-time; who wrote it lives in the
 | WH-002 | [The boat and the sailing](WH-002-ARCH-boat-and-sailing.md) | Boat construction, shore-safe collision, sailing maths, helm, tunables |
 | WH-003 | [The sea world](WH-003-ARCH-sea-world.md) | Island field as single source of truth, printed sea, paper-theatre waves, game pieces |
 | WH-004 | [Performance and the loading page](WH-004-ARCH-performance-and-loading.md) | Quality governor, shader trims, honest boot, publishing, known debts |
+| WH-005 | [The dungeon realm](WH-005-ARCH-dungeon-realm.md) | The second endless realm: cave entrance, endless generator, paper cards, light, creatures, realm switch (D25) |
 
 ## Conventions
 

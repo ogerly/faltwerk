@@ -4,6 +4,8 @@
 
 A little paper sailboat on an endless paper sea — **an experiment, still in the making**: inspired by the work of [xikhar](https://github.com/xikhar) and built on [Papertrails](https://github.com/xikhar/papertrails) (MIT, by Shikhar), whose pop-up paper-book world, art, engine and sounds it keeps. We keep working on it — where things stand: [progress.md](progress.md). The original walking game is still here: add `?walk=1` to the URL.
 
+And the island hides a **cave** — walk in and find an endless paper dungeon below: torch light, roving creatures, and a way back out.
+
 ![Sailing past an island](docs/shots/2026-12-03-sailing-past-island.jpg)
 
 ```

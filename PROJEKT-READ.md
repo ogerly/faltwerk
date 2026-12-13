@@ -42,8 +42,9 @@ entry in the same session.
 
 ## Working conventions
 
-- Config first: sea tunables live in `src/core/config/sea.js` (`CONFIG.sea.*`) — tune there,
-  not by editing module code.
+- Config first: sea tunables live in `src/core/config/sea.js` (`CONFIG.sea.*`), dungeon tunables
+  (look, lantern, fog, creatures, cave variant/scale, dress ring) in `src/core/config/dungeon.js`
+  (`CONFIG.dungeon.*`) — tune there, not by editing module code.
 - New code in `src/` is plain ESM, no framework, no new runtime dependencies without a decision
   entry in `decisions.md`.
 - Verify before claiming done (I19 lesson — *measure first*):
