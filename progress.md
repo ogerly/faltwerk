@@ -4,6 +4,29 @@ One entry per working session, newest first.
 
 ---
 
+## Session 8 — 2026-12-16/17: the villas + the cave entrance in the GLB (WH-007), then the README "What's new"
+
+**Asked**
+- Tianyi: the villas into the sea (delivered by him via Claude-in-Blender as `tiles_mit_villen.glb`); "wie weit kommst du / musst du Blender öffnen?" (the cave entrance as a foldable GLB tile, like the villas); "ok, go" (wire the cave, swap the live GLB); then: *"lass uns in der README aufführen mit foto, was wir neu hinzugefügt haben — die zwei villen, der Höhleneingang, die dungeon und die tiefe, spinne, ratte, skelett, und wenn wir sonst noch neues haben."*
+
+**Did**
+- **Villas live:** the owner's GLB → `public/models/tiles.glb`; `wfc.js` solver domain 96 → 128 bit (95/96 options were full — two more would throw at boot; the villas are appended LAST, indices 95/96, existing option indices stable); registered as rare all-grass landmarks; rarity measured first (0.45 = suburb, 0.05 = ~6–8 villas in ±40 cells, nearest 10–25 from spawn).
+- **Cave entrance live:** the headless round trip proven first (Blender 5.2.2 LTS on `D:`, `--background --factory-startup --python` from WSL; all geometry as bmesh data-ops — `bpy.ops` geometry stalls after a big glTF import; 2.9 s). Then the owner's own `hoehle_felsen` diorama (13 hinged parts: tunnel plug with light point, brick walls, rock dome with the shaft hole, timber frame + lantern, boulders, crystals, ore cart, skull sign) judged **better** than the agent's procedural arch → adopted: merged + renamed to `cave_mine`, facade re-oriented +X → south (the rotation lives on the CHILDREN — the loader resets the top-level transform). Wiring: `loader.js` adopts top-level `^cave_[a-z]+$` nodes into `assets.caveGlBProtos` (same adopt path + base/hinges validation; **never in MODEL_IDS** → the WFC pools never see them), `cave.js registerCaveModel` prefers the GLB prototype, clone + scale per `CONFIG.caves.scaleSteps` (authored at step 1.0), the PNG `buildVariant` stays as the I3 fallback; swapped into the live GLB (7.6 MB).
+- **README "What's new":** the new features get a photo each — the two villas (a FRESH, accurate shot from the live GLB, `docs/shots/2026-12-17-villas-preview.png`; the Dec-16 preview showed three buildings — not accurate enough), the cave entrance (the new mine look replaces the stale stone-arch photo), the dungeon room, and the deep with its creatures (spider on the wall, rat + skeleton on the floor, the bat — verified visible in the shot); the "Find the cave" bullet corrected (both variants now render the mine look).
+
+**Changed**
+- `public/models/tiles.glb` (villas + cave_mine), `src/world/wfc.js` (128-bit domain), `src/core/models.js` + `src/core/config/wfc.js` (villa registration), `src/assets/loader.js` + `src/world/cave.js` (cave wiring), `scripts/blender-cave-tile.py` (rewritten as the merge tool), `README.md` (What's new + cave bullet), `docs/shots/2026-12-17-villas-preview.png` (new).
+- Docs: WH-007 (new whitepaper — the tile GLB pipeline), LTM 29–32, workpapers closed (villa, cave round-trip, cave wiring, README).
+
+**Verified**
+- `test-sailing` 10/10 + `test-dungeon` 25/25 + `npm run build` green; headless boot 0 `[assets]` warnings (seeds 25/38); node dumps (913 nodes, 51 tiles, extras + COLOR_0 intact, villas intact); preview renders for the cave and the two villas.
+
+**Stuck or waiting**
+- Owner's live look-round: the villa rarity (tunables in `models.js` / `config/wfc.js`), the cave entrance feel; deploy on request (`npm run build` + `npx wrangler deploy`).
+- Optional: a stone-specific cave tile (the mine look currently serves both variants), a `decisions.md` D26-line for the GLB art, the villa-rarity sign-off.
+
+---
+
 ## Session 7 — 2026-12-13: the cave field — rare caves per land mass, each with its own dungeon (D26)
 
 **Asked**

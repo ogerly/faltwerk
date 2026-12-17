@@ -319,6 +319,9 @@ export async function loadAssets({ materials, renderer, quality } = {}) {
   ]);
 
   const protos = new Map();
+  /** Cave-entrance base tiles from the GLB (cave_mine etc.): runtime-registered by cave.js, NOT in
+   *  MODEL_IDS (so they never join the WFC pools). Map: base name -> adopted prototype. */
+  const caveGlBProtos = new Map();
   const stats = { tiles: {}, traveller: null };
   let fromGltf = 0;
   if (tilesGltf && tilesGltf.scene) {
@@ -341,6 +344,26 @@ export async function loadAssets({ materials, renderer, quality } = {}) {
         fromGltf++;
       } catch (err) {
         warn('tile', id, 'failed:', err && err.message);
+      }
+    }
+    // faltwerk (WP-2026-12-17-FEAT-CAVE): the cave entrance lives in the GLB too (cave_mine = the
+    // owner's layered mine-shaft diorama). Same adopt path, same validation (base + hinges),
+    // served to cave.js which clones + scales it per size step. Not in MODEL_IDS -> the WFC
+    // pools (island + walk game) never see it.
+    const CAVE_BASE = /^cave_[a-z]+$/;
+    for (const c of [...tilesGltf.scene.children]) {
+      if (!CAVE_BASE.test(c.name)) continue;
+      try {
+        c.removeFromParent();
+        c.position.set(0, 0, 0); c.quaternion.identity(); c.scale.set(1, 1, 1);
+        const st = adopt(c, c.name + '__', mats);
+        if (!c.getObjectByName('base') || st.hinges === 0) { warn('cave tile', c.name, 'has no base / flaps in tiles.glb - PNG fallback'); continue; }
+        c.userData.model = c.name;
+        c.updateMatrixWorld(true);
+        caveGlBProtos.set(c.name, c);
+        stats.tiles[c.name] = st;
+      } catch (err) {
+        warn('cave tile', c.name, 'failed:', err && err.message);
       }
     }
   }
@@ -390,6 +413,8 @@ export async function loadAssets({ materials, renderer, quality } = {}) {
     source,
     /** public/models/assets_meta.json (per-tile numbers, bridge deck profile, lantern post position) or null. */
     meta,
+    /** Cave-entrance base prototypes straight from tiles.glb (cave_mine etc.), for cave.js. */
+    caveGlBProtos,
     materials: mats,
     warnings,
     stats,

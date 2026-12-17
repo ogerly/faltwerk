@@ -64,9 +64,28 @@ export function registerCaveModel(assets, art) {
     if (!MODELS[id]) MODELS[id] = { sockets: { n: 'grass', e: 'grass', s: 'grass', w: 'grass' }, tags: ['open', 'landmark', 'cave'] };
   }
   if (!assets || !art) return;
+  // faltwerk (WP-2026-12-17-FEAT-CAVE): the cave entrance lives in tiles.glb (cave_mine = the
+  // owner's layered mine-shaft diorama, WP-2026-12-16/17). Prefer the GLB prototype for the
+  // variant (`cave_<variant>`); if a variant has no tile of its own, share the other's look —
+  // the variant roll keeps its ids for the day a second look arrives. Authored at step 1.0:
+  // the per-step prototypes are clones scaled by CONFIG.caves.scaleSteps[s]. The PNG buildVariant
+  // below stays as the fallback when no GLB tile is usable (I3).
+  const glb = assets.caveGlBProtos instanceof Map ? assets.caveGlBProtos : null;
+  const glbBase = glb && (glb.get('cave_mine') || glb.get('cave_stone') || glb.values().next().value) || null;
   for (const v of CAVE_VARIANTS) for (let s = 0; s < n; s++) {
     const id = caveModel(v, s);
     if (caveProtos[id] || assets.modelIds.includes(id)) continue;
+    const own = glb && glb.get(`cave_${v}`);
+    const base = own || glbBase;
+    if (base) {
+      const p = base.clone(true);
+      p.scale.setScalar(CONFIG.caves.scaleSteps[s] || 1);
+      p.name = id;
+      p.userData = { ...p.userData, model: id };
+      p.updateMatrixWorld(true);
+      caveProtos[id] = p;
+      continue;
+    }
     const V = art.spec.versions[v];
     const k = CONFIG.caves.pxUnit * CONFIG.caves.scaleSteps[s]; // base size x the step's multiplier
     caveProtos[id] = buildVariant(assets, V, art.tex[v], v, k, id);

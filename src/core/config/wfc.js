@@ -85,6 +85,8 @@ export const wfc = {
     // round 3 (tiles): hamlet set. integrator (round 3): wfc.js treats village / village_b / village_green as one hamlet family
     // (settlement factor, clustering bonus, run of at most 3); the variants lean on a village or house next to them.
     village_b: 1.8, village_green: 1.4, river_reeds: 0.5,
+    // glb villas (owner 2026-12-16): Victorian villas from the revised tiles.glb; rarity = weight x biomes in core/models.js
+    villa_blau: 1.0, villa_rot: 1.0,
   },
 
   /**
@@ -97,5 +99,7 @@ export const wfc = {
     meadow: [0, 1, 2, 3], meadow_flowers: [0, 1, 2, 3], rocks: [0, 1, 2, 3], pond: [0, 1, 3] /* round 3: the boathouse stands on the north bank (never between camera and water) */,
     hills: [0], forest: [0, 1, 2, 3], grove: [0, 1, 2, 3], windmill: [0, 1, 2, 3],
     desert_dunes: [0, 2], desert_dunes_b: [0, 2], desert_dunes_c: [0, 2], desert_cacti: [0, 1, 2, 3], desert_oasis: [0, 1, 2, 3], desert_ruin: [0, 2], snow_pines: [0, 1, 2, 3], snow_drifts: [0, 2], frozen_pond: [0], blossom_orchard: [0, 1, 2, 3], blossom_garden: [0, 1, 2, 3], deep_pines: [0, 1, 2, 3], mushroom_glade: [0, 1, 2, 3], fallen_log: [0, 1, 2, 3], barn_farm: [0, 1, 2, 3],
+    // glb villas (owner 2026-12-16): the fronts face south (the camera side) as modelled; rot 2 shows the garden side
+    villa_blau: [0, 2], villa_rot: [0, 2],
   },
 };

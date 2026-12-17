@@ -7,14 +7,18 @@ A little paper sailboat on an endless paper sea — **an experiment, still in th
 **What it can do now:**
 - **Sail** an endless paper sea — W/S sail, A/D rudder, lighthouses to light up, keepsakes to collect.
 - **Walk** around the islands — E boards and leaves the boat, lamps to light, villages to explore.
-- **Find the cave** — the island hides a cave entrance (a stone arch, or rarely a mine shaft), marked on the chart, and behind it: the way down.
+- **Find the cave** — the island hides a cave entrance (a mine shaft with a lantern), marked on the chart, and behind it: the way down.
 - **Map it** — Tab opens the paper chart: the atlas of the sea you've walked, and below, the chart of the cave's rooms — what you've explored, the torches, the lamps, the way up, and which caves you've been to.
 - **Gather it** — I = Invantar: a paper page with everything the world has given — the keepsakes by kind, the lamps and lighthouses lit, the caves you've been into (above and below; the save is one).
 
 **What we're building right now:** more for **E = benutzen** — the use key keeps growing (boarding is its first job) — and the things of the dungeon below (wood, stone, more to collect); every round of feedback makes the game better.
 
-![The cave on the island — the door into the dungeon](docs/shots/2026-12-13-cave-entrance.png)
+**What's new:**
+
+![The two villas — rare landmarks that fold up from the island's page](docs/shots/2026-12-17-villas-preview.png)
+![The cave entrance — a mine shaft with a lantern, the door into the deep](docs/shots/2026-12-17-cave-live-preview.png)
 ![The dungeon below — torch light, the banner wall, your lantern](docs/shots/2026-12-13-dungeon-room.png)
+![The deep — the creatures of the dungeon: the spider, the rat, the skeleton, the bat](docs/shots/2026-12-12-dungeon-preview.png)
 ![Sailing past an island](docs/shots/2026-12-03-sailing-past-island.jpg)
 
 ```

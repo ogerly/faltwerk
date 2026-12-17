@@ -95,6 +95,13 @@ export const MODELS = {
   barn_farm: { sockets: S(g, g, g, g), tags: ['landmark', 'blocker'], biomes: { heartland: 0.16, blossom: 0.12 } },
   market_square: { sockets: S(p, p, p, p), tags: ['path', 'landmark'], biomes: { heartland: 1.0, blossom: 0.6 } },
   manor: { sockets: S(g, g, p, g), tags: ['path', 'house', 'landmark', 'blocker'], biomes: { heartland: 0.7, blossom: 0.5 } },
+  // glb villas (owner 2026-12-16): Victorian villas from the revised tiles.glb (built by Claude-in-Blender,
+  // hinge extras + COLOR_0 like every tile). All-grass landmarks: seagen's island pool picks them up
+  // automatically. Registered LAST so the solver option indices of every earlier tile stay stable.
+  // Rarity (calibrated 2026-12-16, sea scan 7 seeds: avg ~6-8 villas in ±40 cells, nearest ~10-25 from spawn):
+  // the multiplier is relative to meadow's weight 1.5; 0.2 = villa suburb (avg 30!), 0.012 = almost never seen.
+  villa_blau: { sockets: S(g, g, g, g), tags: ['house', 'landmark', 'blocker'], biomes: B(0.05, 0, 0, 0.08, 0.02) },
+  villa_rot: { sockets: S(g, g, g, g), tags: ['house', 'landmark', 'blocker'], biomes: B(0.05, 0, 0, 0.08, 0.02) },
 };
 
 export const MODEL_IDS = Object.keys(MODELS);
