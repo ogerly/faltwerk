@@ -400,4 +400,78 @@ ok('inventory: the content contract (keepsakes by kind, lamps / lighthouses spli
   assert.ok(inventoryContent(p).empty, 'reset empties the inventory too');
 });
 
+// ---- the kraken water tile (WP-2026-12-17-FEAT-KRAKEN): the first tile whose base is water ---------------
+import { registerKrakenModel, KRAKEN_MODEL } from '../src/world/kraken.js';
+import { createKrakenField } from '../src/world/krakenfield.js';
+import { registerSeaModel } from '../src/world/seagen.js';
+import { OPTIONS, TILES } from '../src/world/tiles.js';
+
+registerSeaModel({ modelIds: ['sea'] }); // the sea MODELS entry (make() reads it for every sea cell)
+registerKrakenModel(null); // assets-less: the MODELS entry must exist for the sea generator's override
+
+function krakensInBox(gen, R) {
+  const out = [];
+  for (let z = -R; z <= R; z++) for (let x = -R; x <= R; x++) {
+    if (gen.get(x, z).model === KRAKEN_MODEL) out.push([x, z]);
+  }
+  return out;
+}
+
+ok('kraken stays OUT of the solver pool: TILES/OPTIONS never contain it (budget stays 97/128)', () => {
+  assert.ok(!TILES.some((t) => t.id === KRAKEN_MODEL), 'not in TILES');
+  assert.ok(!OPTIONS.some((o) => o.tileId === KRAKEN_MODEL), 'not in OPTIONS');
+  assert.ok(MODELS[KRAKEN_MODEL], 'but registered in MODELS (runtime id, frozen catalogue)');
+});
+
+ok('kraken field: deterministic + chunk-independent (visit order never matters)', () => {
+  for (const seed of SEEDS) {
+    const a = createSeaGen({ seed });
+    const b = createSeaGen({ seed });
+    const ref = krakensInBox(a, 40);
+    // b: visit the same box in reverse — the cells must agree cell for cell
+    for (let z = 40; z >= -40; z--) for (let x = 40; x >= -40; x--) {
+      const want = ref.some(([rx, rz]) => rx === x && rz === z);
+      assert.equal(b.get(x, z).model === KRAKEN_MODEL, want, `cell ${x},${z} seed ${seed}`);
+    }
+  }
+});
+
+ok('kraken placement: open water only — no land within CONFIG.kraken.clearRadius (Chebyshev)', () => {
+  const r = CONFIG.kraken.clearRadius;
+  for (const seed of SEEDS) {
+    const gen = createSeaGen({ seed });
+    for (const [x, z] of krakensInBox(gen, 48)) {
+      for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+        assert.ok(!gen.isLandCell(x + dx, z + dz), `land at +${dx},${dz} of kraken ${x},${z} (seed ${seed})`);
+      }
+      assert.equal(gen.get(x, z).rot, 0, 'the kraken faces south (the folded facade), rot 0');
+      assert.ok(gen.get(x, z).tags.includes('water'), 'tagged water');
+    }
+  }
+});
+
+ok('kraken rarity (measured 2026-12-17, 30 seeds: avg 4.0 in +-40, nearest 5-42 from spawn)', () => {
+  for (const seed of SEEDS) {
+    const nK = krakensInBox(createSeaGen({ seed }), 40).length;
+    assert.ok(nK >= 1 && nK <= 8, `seed ${seed}: ${nK} kraken in +-40 (band 1-8)`);
+  }
+});
+
+ok('kraken registration: MODELS entry + the getTilePrototype hook serves the GLB prototype', () => {
+  const served = {};
+  const fakeProto = { name: '', userData: {}, clone: () => ({ name: 'clone', userData: {}, updateMatrixWorld: () => {} }), updateMatrixWorld: () => {} };
+  const assets = {
+    modelIds: ['meadow'],
+    seaGlBProtos: new Map([[KRAKEN_MODEL, fakeProto]]),
+    getTilePrototype: (id) => served[id] || 'fallback',
+  };
+  registerKrakenModel(assets);
+  assert.ok(assets.modelIds.includes(KRAKEN_MODEL), 'joined modelIds (the atlas bakes every id)');
+  const p = assets.getTilePrototype(KRAKEN_MODEL);
+  assert.ok(p !== fakeProto, 'the hook serves the prepared clone, not the shared prototype');
+  assert.equal(p.name, KRAKEN_MODEL, 'named to the model id (world.js clones per record)');
+  assert.equal(assets.getTilePrototype('meadow'), served['meadow'] || 'fallback', 'other ids fall through untouched');
+});
+
 console.log(`\n${n} checks passed`);
+

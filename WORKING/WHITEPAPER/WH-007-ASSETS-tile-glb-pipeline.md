@@ -143,7 +143,31 @@ Runtime wiring:
 - Gates at wiring time: sailing 10/10, dungeon 25/25, build, headless boot 0 [assets]
   warnings, live-GLB preview render.
 
-## 8. Traps (learned the hard way)
+## 8. The kraken — the first WATER tile (DONE 2026-12-18)
+
+`kraken_wasser` (the owner's fold-up sea diorama: foam → head with glowing eyes → six tentacles →
+wave crests, 14 hinge parts) is the first tile whose **base is water** — it replaces the plain `sea`
+tile at rare open-water cells instead of joining a land pool. The wiring (WP-2026-12-17-FEAT-KRAKEN):
+
+- **Merge:** `scripts/merge-tile.mjs` (NEW, transform-only) — a convention-clean tile needs NO
+  Blender: the script copies the tile's JSON tree + BIN bytes into tiles.glb and applies the facade
+  turn (−90° yaw on the CHILDREN, `t' = (−z, y, x)`, `q' = RotY(−90°) ⊗ q`) with asserts (no
+  images/skins/animations in the tile, identical extensionsUsed). The Blender merges stay for tiles
+  that need geometry work; this one runs anywhere Node runs.
+- **Loader:** adopts `^kraken_[a-z_]+$` into `assets.seaGlBProtos` (same pass shape as the cave).
+- **Field:** `src/world/krakenfield.js` (NEW) — the sea is divided into coarse blocks
+  (`CONFIG.kraken.blockSize` 24); a block rolls once (`chance` 0.35) and places its kraken on the
+  block's open-water cell with the smallest hash (argmin, order-independent); "open water" = no land
+  within `clearRadius` 2 (Chebyshev). All knobs in `src/core/config/kraken.js`.
+- **Registration + override:** `src/world/kraken.js` (NEW) registers the runtime id into MODELS
+  (tiles.js froze the solver catalogue at module load — the budget stays 97/128; test-pinned) and
+  serves the GLB prototype through the getTilePrototype hook; `seagen.make` returns the kraken cell
+  instead of the plain sea (the cave pattern, on water; guarded on `MODELS[KRAKEN_MODEL]`, so an
+  older GLB keeps the plain sea). Rot 0 — the folded facade faces south.
+- Measured (30 seeds): ~4.0 kraken in ±40 cells, nearest 5–42 from spawn (median 22). Gates:
+  test-dungeon 30/30 (+5 kraken checks), test-sailing 10/10, build.
+
+## 9. Traps (learned the hard way)
 
 - **A GLB swap without the models.js registration = invisible tiles** (loader ignores unknown
   top-level nodes). **With registration but the old 96-bit solver = boot crash** once options

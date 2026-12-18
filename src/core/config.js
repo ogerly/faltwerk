@@ -13,6 +13,7 @@ import { animals } from './config/animals.js';
 import { sea } from './config/sea.js'; // faltwerk
 import { caves } from './config/caves.js'; // faltwerk (WP-2026-12-13-ARCH-WORLD): the cave field (surface)
 import { dungeon } from './config/dungeon.js'; // faltwerk (WP DUN): the realm below
+import { kraken } from './config/kraken.js'; // faltwerk (WP-2026-12-17-FEAT-KRAKEN): the kraken water tiles
 
 export const TILE_SIZE = shared.TILE_SIZE;
 export const REVEAL_RADIUS = shared.REVEAL_RADIUS;
@@ -43,6 +44,7 @@ export const CONFIG = {
   sea,
   caves,
   dungeon,
+  kraken,
   QUALITY,
 };
 

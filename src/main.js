@@ -12,6 +12,7 @@ import { createWorld } from './world/world.js';
 import { createDungeonGen } from './world/dungeng.js'; // faltwerk (WP DUN): the endless dungeon
 import { createDungeonWorld } from './world/dungeonworld.js'; // faltwerk (WP DUN): the dungeon realm
 import { registerCaveModel, loadCaveArt } from './world/cave.js'; // faltwerk: the cave entrance tile(s)
+import { registerKrakenModel } from './world/kraken.js'; // faltwerk: the kraken water tile (the first WATER tile)
 import { createDungeonAnimals } from './life/dungeonanimals.js'; // faltwerk (WP DUN): the ambient dungeon creatures
 import { createTraveller } from './player/traveller.js';
 import { createControls } from './player/controls.js';
@@ -78,6 +79,7 @@ async function boot() {
     await dungeon.ready; // the sheet is small (748 KB) and loads behind the loading page (D18)
     const caveArt = await loadCaveArt(); // the cave entrance art (deterministic generator output, I3)
     registerCaveModel(assets, caveArt); // the sea pattern: MODELS + every (variant, step) prototype
+    registerKrakenModel(assets); // faltwerk (WP-2026-12-17-FEAT-KRAKEN): the kraken water tile (GLB only, no PNG path)
     dunAnimals = createDungeonAnimals({ scene, gen, tex: dungeon.tex, atlas: dungeon.atlas }); // ambient, no combat
   }
   // faltwerk: at sea the island generator stands in for the WFC (same API) and the 'sea' tile joins the models

@@ -10,6 +10,8 @@ import { MODELS, DIRS, DIR_OFFSET, rotateSockets } from '../core/models.js';
 import { biomeAt } from '../core/biomes.js';
 import { caveModel, caveModelIds } from './cave.js'; // faltwerk: the cave entrance tile(s)
 import { createCaveField } from './cavefield.js'; // faltwerk (WP-2026-12-13): the cave FIELD (per land mass)
+import { createKrakenField } from './krakenfield.js'; // faltwerk (WP-2026-12-17-FEAT-KRAKEN): the kraken FIELD (open water)
+import { KRAKEN_MODEL } from './kraken.js'; // faltwerk: the kraken water tile (runtime-registered)
 
 export const SEA_MODEL = 'sea';
 
@@ -95,6 +97,7 @@ export function createSeaGen({ seed = CONFIG.DEFAULT_SEED } = {}) {
   const CAVE = CONFIG.caves;
   const CAVE_IDS = caveModelIds();
   const caveField = createCaveField({ seed, isLandCell });
+  const krakenField = createKrakenField({ seed, isLandCell }); // faltwerk: rare open-water landmarks
 
   // the entrance sits in a NATURAL setting — scattered rocks / stones / forest around it (not a wall of
   // blockers; meadow keeps its share so the approach stays open). Keyed off the mass's cave cell (per mass).
@@ -163,6 +166,14 @@ export function createSeaGen({ seed = CONFIG.DEFAULT_SEED } = {}) {
       return Object.freeze({ x, z, tileId: cm, model: cm, rot: 0, sockets: m.sockets, tags: m.tags, biome });
     }
     if (!isLandCell(x, z)) {
+      // faltwerk (WP-2026-12-17-FEAT-KRAKEN): the kraken water tile — a rare open-water landmark
+      // (owner's fold-up diorama) overriding the plain sea tile at its cell. The cave pattern, on
+      // water: the id is only served when the runtime registration put the model in MODELS, so an
+      // older tiles.glb (no kraken) silently keeps the plain sea.
+      if (MODELS[KRAKEN_MODEL] && krakenField.krakenAt(x, z)) {
+        const m = MODELS[KRAKEN_MODEL];
+        return Object.freeze({ x, z, tileId: KRAKEN_MODEL, model: KRAKEN_MODEL, rot: 0, sockets: m.sockets, tags: m.tags, biome });
+      }
       return Object.freeze({ x, z, tileId: SEA_MODEL, model: SEA_MODEL, rot: 0, sockets: MODELS[SEA_MODEL].sockets, tags: MODELS[SEA_MODEL].tags, biome });
     }
     stats.land++;
@@ -215,5 +226,8 @@ export function createSeaGen({ seed = CONFIG.DEFAULT_SEED } = {}) {
     /** faltwerk (WP-2026-12-13-ARCH-WORLD): the cave field — caveAt(cx,cz) is the cave at a cell (or null). */
     caveField,
     caveAt(cx, cz) { return caveField.caveAt(cx, cz); },
+    /** faltwerk (WP-2026-12-17-FEAT-KRAKEN): the kraken field — krakenAt(cx,cz) is the open-water kraken cell (or null). */
+    krakenField,
+    krakenAt(cx, cz) { return krakenField.krakenAt(cx, cz); },
   };
 }

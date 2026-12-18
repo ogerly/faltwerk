@@ -322,6 +322,8 @@ export async function loadAssets({ materials, renderer, quality } = {}) {
   /** Cave-entrance base tiles from the GLB (cave_mine etc.): runtime-registered by cave.js, NOT in
    *  MODEL_IDS (so they never join the WFC pools). Map: base name -> adopted prototype. */
   const caveGlBProtos = new Map();
+  /** Kraken water tiles from the GLB (kraken_wasser): runtime-registered by kraken.js, same rules. */
+  const seaGlBProtos = new Map();
   const stats = { tiles: {}, traveller: null };
   let fromGltf = 0;
   if (tilesGltf && tilesGltf.scene) {
@@ -364,6 +366,26 @@ export async function loadAssets({ materials, renderer, quality } = {}) {
         stats.tiles[c.name] = st;
       } catch (err) {
         warn('cave tile', c.name, 'failed:', err && err.message);
+      }
+    }
+    // faltwerk (WP-2026-12-17-FEAT-KRAKEN): the kraken water tile lives in the GLB too (kraken_wasser =
+    // the owner's fold-up sea diorama - the first tile whose BASE is water). Same adopt path, same
+    // validation, served to kraken.js which registers it as a sea-cell override in seagen. Not in
+    // MODEL_IDS -> the WFC pools never see it (the solver budget stays 97/128).
+    const SEA_BASE = /^kraken_[a-z_]+$/;
+    for (const c of [...tilesGltf.scene.children]) {
+      if (!SEA_BASE.test(c.name)) continue;
+      try {
+        c.removeFromParent();
+        c.position.set(0, 0, 0); c.quaternion.identity(); c.scale.set(1, 1, 1);
+        const st = adopt(c, c.name + '__', mats);
+        if (!c.getObjectByName('base') || st.hinges === 0) { warn('sea tile', c.name, 'has no base / flaps in tiles.glb - not registered'); continue; }
+        c.userData.model = c.name;
+        c.updateMatrixWorld(true);
+        seaGlBProtos.set(c.name, c);
+        stats.tiles[c.name] = st;
+      } catch (err) {
+        warn('sea tile', c.name, 'failed:', err && err.message);
       }
     }
   }
@@ -415,6 +437,8 @@ export async function loadAssets({ materials, renderer, quality } = {}) {
     meta,
     /** Cave-entrance base prototypes straight from tiles.glb (cave_mine etc.), for cave.js. */
     caveGlBProtos,
+    /** Kraken water-tile prototypes straight from tiles.glb (kraken_wasser), for kraken.js. */
+    seaGlBProtos,
     materials: mats,
     warnings,
     stats,

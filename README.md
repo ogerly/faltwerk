@@ -16,6 +16,7 @@ A little paper sailboat on an endless paper sea — **an experiment, still in th
 **What's new:**
 
 ![The two villas — rare landmarks that fold up from the island's page](docs/shots/2026-12-17-villas-preview.png)
+![The kraken — a rare fold-up on the open water: foam, the head with glowing eyes, six tentacles, wave crests](docs/shots/2026-12-17-kraken-preview.png)
 ![The cave entrance — a mine shaft with a lantern, the door into the deep](docs/shots/2026-12-17-cave-live-preview.png)
 ![The dungeon below — torch light, the banner wall, your lantern](docs/shots/2026-12-13-dungeon-room.png)
 ![The deep — the creatures of the dungeon: the spider, the rat, the skeleton, the bat](docs/shots/2026-12-12-dungeon-preview.png)
