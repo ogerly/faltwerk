@@ -83,10 +83,21 @@ Verified against the file itself (node-tree dump, 2026-12-16) and `src/assets/lo
    at 0.45 heartland and landed 30–93× per ±40 cells (a villa suburb); 0.05 lands ~5–8 per
    ±40 with the nearest 10–25 cells from spawn (7-seed scan, see WP). Cave lesson (I-2026-12-13):
    too rare = the owner never finds one.
-5. **Swap the GLB** into `public/models/` and run the gates: `node scripts/test-sailing.mjs`
-   (10), `node scripts/test-dungeon.mjs` (25), `npm run build`, plus a headless load of the
-   game checking the console for `[assets]` warnings (a silent GLB swap that drops hinges
-   degrades to placeholders — the tests do NOT catch that; the warnings do).
+5. **GATE (mandatory since the 2026-12-18 incident):** `node scripts/verify-tile-glb.mjs
+   <merged.glb>` must print **VERIFY OK** — the REAL three.js GLTFLoader parses the file (in Node,
+   no browser needed) + a full cross-reference integrity scan + a per-tile mesh/vertex report; exit
+   1 on any failure. A structure dump is NOT verification: on 2026-12-17/18 a merged GLB passed the
+   dump but was unparseable in three.js (double-counted material/bufferView references +
+   `buffers[0].byteLength` not updated) → the live world fell back to white placeholder tiles
+   (WP-2026-12-18-INC, rollback + protocol). The merge is not done until the runtime loader accepts
+   it.
+6. **Swap the GLB** into `public/models/` and run the gates: `node scripts/verify-tile-glb.mjs
+   public/models/tiles.glb` (again, on the final file), `node scripts/test-sailing.mjs` (10),
+   `node scripts/test-dungeon.mjs`, `npm run build`, plus a headless load of the game checking the
+   console for `[assets]` warnings (a silent GLB swap that drops hinges degrades to placeholders —
+   the tests do NOT catch that; the warnings do). **The full binding protocol (GATE 2 boot check,
+   owner look + GO before deploy, "a fallen gate = SHIP-STOP", rollback-first) lives in
+   WP-2026-12-18-INC-glb-merge-broken-live — follow it for EVERY new tile.**
 
 ## 5. Editing the GLB in Blender (owner's local setup)
 
@@ -153,7 +164,11 @@ tile at rare open-water cells instead of joining a land pool. The wiring (WP-202
   Blender: the script copies the tile's JSON tree + BIN bytes into tiles.glb and applies the facade
   turn (−90° yaw on the CHILDREN, `t' = (−z, y, x)`, `q' = RotY(−90°) ⊗ q`) with asserts (no
   images/skins/animations in the tile, identical extensionsUsed). The Blender merges stay for tiles
-  that need geometry work; this one runs anywhere Node runs.
+  that need geometry work; this one runs anywhere Node runs. **Incident note (2026-12-18): the
+  first version of this tool had three reference-arithmetic bugs that made the merged file
+  unparseable in three.js — the live world degraded to placeholders until the rollback. The tool is
+  fixed, and no merge output is trusted without the VERIFY gate of §4 step 5
+  (`verify-tile-glb.mjs`) anymore.**
 - **Loader:** adopts `^kraken_[a-z_]+$` into `assets.seaGlBProtos` (same pass shape as the cave).
 - **Field:** `src/world/krakenfield.js` (NEW) — the sea is divided into coarse blocks
   (`CONFIG.kraken.blockSize` 24); a block rolls once (`chance` 0.35) and places its kraken on the
