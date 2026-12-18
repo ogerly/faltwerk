@@ -74,10 +74,10 @@ for (let i = 0; i < tj.bufferViews.length; i++) {
   const data = tile.bin.subarray(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength);
   const pad = Buffer.alloc(pad4(binLen));
   chunks.push(pad, data);
-  bvMap.set(i, bvOut + sj.bufferViews.length);
-  sj.bufferViews.push({ ...bv, byteOffset: binLen + pad.length, byteLength: data.length });
-  binLen += pad.length + data.length;
-}
+  bvMap.set(i, sj.bufferViews.length); // the index it will HAVE once pushed below (INCIDENT 2026-12-18:
+  sj.bufferViews.push({ ...bv, byteOffset: binLen + pad.length, byteLength: data.length }); // the old
+  binLen += pad.length + data.length; // 'bvOut + sj.bufferViews.length' double-counted -> all 96
+} // accessor references out of bounds, the whole file unparseable. NEVER add the prefix again.
 
 const copyAcc = (i) => {
   if (accMap.has(i)) return accMap.get(i);
@@ -100,9 +100,9 @@ const copyMesh = (i) => {
       targets: p.targets === undefined ? undefined : p.targets, // (asserted away: no extras beyond accessors)
       material: p.material === undefined ? undefined : matMap.get(p.material) ?? (() => {
         const mm = tj.materials[p.material];
-        const mi = matOut + sj.materials.length;
-        sj.materials.push(JSON.parse(JSON.stringify(mm)));
-        matMap.set(p.material, mi);
+        const mi = sj.materials.length; // (INCIDENT 2026-12-18: was 'matOut + sj.materials.length' —
+        sj.materials.push(JSON.parse(JSON.stringify(mm))); // double-counted -> refs to 8/9, only 0-5
+        matMap.set(p.material, mi);        // exist -> the whole file failed to load in three.js)
         return mi;
       })(),
     })),
@@ -143,6 +143,9 @@ sj.scenes[0].nodes.push(newTop);
 const bin = Buffer.concat(chunks);
 const binPad = Buffer.alloc(pad4(bin.length));
 const binFinal = Buffer.concat([bin, binPad]);
+sj.buffers[0].byteLength = bin.length; // (INCIDENT 2026-12-18: never updated before — three.js slices
+// the embedded buffer to byteLength, so the appended bufferViews fell outside it; the structure dump
+// checked against the CHUNK length, not this field. byteLength = the buffer, padding is chunk-only.)
 let jsonStr = Buffer.from(JSON.stringify(sj));
 const jsonPad = Buffer.alloc((4 - (jsonStr.length % 4)) % 4, 0x20); // JSON chunk pads with spaces
 jsonStr = Buffer.concat([jsonStr, jsonPad]);
